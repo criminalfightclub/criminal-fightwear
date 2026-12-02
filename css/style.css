@@ -129,7 +129,7 @@ ul,ol{list-style:none}
 
 /* ---------- 00 inicio: negro, wordmark al centro ---------- */
 .home__iso{position:absolute;left:50%;top:50%;height:128vh;width:auto;max-width:none;transform:translate(-50%,-50%);opacity:.028;pointer-events:none}
-.home__c{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:min(640px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center}
+.home__c{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);width:min(640px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center}
 .home__claws{width:34px;height:auto;opacity:.9;margin-bottom:20px}
 .home__word{width:clamp(250px,25vw,430px);height:auto;filter:drop-shadow(0 0 40px rgba(255,255,255,.14))}
 .home__fw{display:flex;align-items:center;gap:18px;margin-top:16px;color:#9a9aa2;letter-spacing:.7em;font-size:10px;padding-left:.7em}
@@ -137,7 +137,15 @@ ul,ol{list-style:none}
 .home__fw i:last-child{transform:scaleX(-1)}
 .home__wel{margin-top:30px;font-family:var(--f-edge);font-weight:300;text-transform:uppercase;font-size:clamp(17px,1.7vw,25px);letter-spacing:.52em;padding-left:.52em;color:#d6d6db}
 .home__wel b{font-weight:600;color:#fff}
-.home__cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.home__go{position:absolute;left:6vw;right:6vw;bottom:9vh;display:grid;grid-template-columns:1fr 1px 1fr;align-items:end}
+.home__go i{align-self:stretch;background:linear-gradient(transparent,#3a3a3e 30%,#3a3a3e 70%,transparent)}
+.home__go button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 2vw;color:#d6d6db}
+.home__go small{color:#6d6d72;font-size:9.5px;transition:color .4s}
+.home__go span{position:relative;font-family:var(--f-edge);font-weight:300;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(40px,7.6vw,128px);line-height:.95;transition:letter-spacing .6s var(--ease),color .4s}
+.home__go span::after{content:"";position:absolute;left:50%;right:50%;bottom:-6px;height:1px;background:#fff;transition:left .6s var(--ease),right .6s var(--ease)}
+.home__go button:hover span,.home__go button:focus-visible span{color:#fff;letter-spacing:.17em}
+.home__go button:hover span::after,.home__go button:focus-visible span::after{left:6%;right:6%}
+.home__go button:hover small{color:var(--soft)}
 
 /* ---------- 01 tactical (coverflow) ---------- */
 .tac__bg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(90px,21vw,360px);white-space:nowrap;color:transparent;-webkit-text-stroke:1.3px #fff;opacity:.13;pointer-events:none;transition:-webkit-text-stroke-color .7s}
@@ -285,7 +293,7 @@ ul,ol{list-style:none}
   .home__word{width:min(64vw,270px)}
   .home__fw{letter-spacing:.5em;gap:12px}
   .home__iso{height:90vh}
-  .home__cta{margin-top:20px}
+  .home__go{bottom:7vh}.home__go span{font-size:clamp(34px,11vw,60px)}.home__go small{font-size:8px;letter-spacing:.14em;text-align:center}.home__go button{padding:6px 1vw}
   /* tactical */
   .ed{top:50px}.ed__t{font-size:11.5vw;white-space:normal}.ed__t--nsb{font-size:12.4vw}
   .cf{top:120px;bottom:230px}
