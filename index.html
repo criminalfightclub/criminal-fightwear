@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRIMINAL — Born to fight</title>
+<meta name="description" content="Criminal. Combat y Workout. Born to fight.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="CRIMINAL — Fightwear">
+<meta property="og:description" content="Rashguards y streetwear de combate. Bienvenido al club.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo/claws.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Big+Shoulders+Display:wght@300;400;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@200;300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=141">
+</head>
+<body>
+
+<!-- fondo: la malla de la jaula, muy oscura, que se desplaza al cambiar de sección -->
+<div class="bgm" aria-hidden="true"><i class="m2"></i><i class="m1"></i><i class="m3"></i><i class="tint"></i></div>
+<div class="vig" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- pestaña superior sutil -->
+<header class="tb" id="tb">
+  <span class="tb__cur mono" id="tbCur">00 — Inicio</span>
+  <a class="tb__home" href="#" id="tbHome" aria-label="Inicio"><img src="assets/logo/claws.png" alt="Criminal"></a>
+  <div class="tb__r">
+    <button class="tb__cart" id="cartBtn" aria-label="Abrir carrito"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Secciones" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-pop" id="menuPop" hidden><small class="mono">Secciones</small><ol id="menuList"></ol></div>
+
+<!-- DECK: las secciones se recorren hacia abajo; los carruseles, hacia los lados -->
+<main class="deck" id="deck">
+
+  <!-- 00 INICIO: negro limpio, el wordmark al centro -->
+  <section class="slide s-home" data-label="Inicio" data-tint="232,232,238">
+    <div class="slide__in">
+      <img class="home__iso" src="assets/logo/claws.png" alt="" data-par="-9">
+      <div class="home__c">
+        <img class="home__claws rv" style="--d:0" src="assets/logo/claws.png" alt="">
+        <img class="home__word rv" style="--d:1" src="assets/logo/wordmark.png" alt="Criminal">
+        <p class="home__fw mono rv" style="--d:2"><i></i>Fightwear<i></i></p>
+        <p class="home__wel rv" style="--d:3">Bienvenido al <b>club</b></p>
+        <div class="home__cta rv" style="--d:4">
+          <button class="btn btn--main" data-go="1">Comprar</button>
+          <button class="btn btn--ghost" data-go="3">Workout</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 COMBAT · TACTICAL SERIES (carrusel coverflow) -->
+  <section class="slide s-tac" data-label="Tactical Series" data-group="Combat" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="tac__bg shout" id="tBg" data-par="-16" aria-hidden="true">Bloodline</div>
+      <div class="ed rv" style="--d:0"><p class="mono ed__k"><b>Combat</b> · Colección CMLV1</p><h2 class="shout ed__t">Tactical Series</h2></div>
+      <p class="cnt mono rv" style="--d:0"><b id="tNum">01</b> / 08</p>
+      <div class="cf" id="cf"></div>
+      <button class="cfa cfa--p" id="tPrev" aria-label="Anterior">←</button>
+      <button class="cfa cfa--n" id="tNext" aria-label="Siguiente">→</button>
+      <div class="tinfo rv" style="--d:2" id="tInfo"></div>
+    </div>
+  </section>
+
+  <!-- 02 COMBAT · NUEVA SANGRE (carrusel coverflow) -->
+  <section class="slide s-nsb" data-label="Nueva Sangre" data-group="Combat" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="tac__bg shout" id="nBg" data-par="-16" aria-hidden="true">Tinto</div>
+      <div class="ed rv" style="--d:0"><p class="mono ed__k"><b>Combat</b> · Colaboración</p><h2 class="shout ed__t ed__t--nsb" aria-label="Criminal por Nueva Sangre">CRIMINAL<b class="ed__x">X</b><wbr>NUEVASANGRE</h2></div>
+      <p class="cnt mono rv" style="--d:0"><b id="nNum">01</b> / 05</p>
+      <div class="cf cf--wide" id="cfN"></div>
+      <button class="cfa cfa--p" id="nPrev" aria-label="Anterior">←</button>
+      <button class="cfa cfa--n" id="nNext" aria-label="Siguiente">→</button>
+      <div class="tinfo rv" style="--d:2" id="nInfo"></div>
+    </div>
+  </section>
+
+  <!-- 03 WORKOUT (mismo carrusel) -->
+  <section class="slide s-aft" data-label="Workout" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="tac__bg shout" id="aBg" data-par="-16" aria-hidden="true">Noche</div>
+      <div class="ed rv" style="--d:0"><p class="mono ed__k"><b>Workout</b> · Trabajo ligero · Oversize</p><h2 class="shout ed__t">Workout</h2></div>
+      <p class="cnt mono rv" style="--d:0"><b id="aNum">01</b> / 04</p>
+      <div class="cf cf--tee" id="cfA"></div>
+      <button class="cfa cfa--p" id="aPrev" aria-label="Anterior">←</button>
+      <button class="cfa cfa--n" id="aNext" aria-label="Siguiente">→</button>
+      <div class="tinfo rv" style="--d:2" id="aInfo"></div>
+    </div>
+  </section>
+
+  <!-- 04 BUCAL (próximamente, 3D) -->
+  <section class="slide s-bucal" id="bucal" data-label="Bucal" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="soon__bg" aria-hidden="true"><span data-par="-12">BUCAL</span></div>
+      <canvas id="bucalCv" aria-label="Modelo 3D del bucal Criminal, girando lentamente"></canvas>
+      <img class="soon__fb" src="assets/logo/claws.png" alt="">
+      <p class="soon__top mono rv" style="--d:0"><span>Proyecto 03</span><span class="soon__st"><i></i>Bloqueado</span></p>
+      <div class="soon__copy rv" style="--d:1">
+        <p class="mono kick">Próximamente</p>
+        <h3 class="shout">Todo para<br>la jaula.</h3>
+        <button class="btn btn--main" id="notifyBtn">Avísame primero</button>
+      </div>
+      <div class="soon__feat rv" style="--d:2"><p class="mono ft__t">Atributos <span>·</span> sin desbloquear</p><ul><li data-lv="9"><div class="ft__h"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/></svg><span>Protección<br>de alto impacto</span></div><div class="lv"></div><em class="mono">Nivel <b>09</b> / 10</em></li><li data-lv="8"><div class="ft__h"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5L3 7.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg><span>Ajuste<br>personalizable</span></div><div class="lv"></div><em class="mono">Nivel <b>08</b> / 10</em></li><li data-lv="7"><div class="ft__h"><svg viewBox="0 0 24 24"><path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h8"/></svg><span>Respiración<br>optimizada</span></div><div class="lv"></div><em class="mono">Nivel <b>07</b> / 10</em></li><li data-lv="9"><div class="ft__h"><svg viewBox="0 0 24 24"><path d="M7.5 4C5 4 3.5 6 3.5 8.5c0 2 1 3.5 1.6 5.5.7 2.3.7 6 2.4 6 1.5 0 1.2-3.500 3-3.500s1.500 3.500 3 3.500c1.700 0 1.700-3.700 2.400-6 .6-2 1.600-3.500 1.600-5.500C18.500 6 17 4 14.500 4c-1.300 0-1.800.7-3 .7S8.800 4 7.500 4z"/></svg><span>Estabilidad<br>y confort</span></div><div class="lv"></div><em class="mono">Nivel <b>09</b> / 10</em></li></ul></div>
+      <p class="soon__hint mono">Arrastra para girar</p>
+    </div>
+  </section>
+
+  <!-- 05 CLUB -->
+  <section class="slide s-club" data-label="El club" data-tint="232,232,238">
+    <div class="slide__in">
+      <img class="club__iso" src="assets/logo/claws.png" alt="" data-par="-8">
+      <img class="club__fc club__fc--l" src="assets/logo/fightclub.png" alt="" data-par="8">
+      <img class="club__fc club__fc--r" src="assets/logo/fightclub.png" alt="" data-par="-8">
+      <div class="club__c">
+        <img class="club__word rv" style="--d:0" src="assets/logo/wordmark.png" alt="Criminal">
+        <img class="club__slogan rv" style="--d:1" src="assets/logo/slogan.png" alt="Fight Club">
+        <div class="club__cta rv" style="--d:2"><button class="btn btn--main" data-go="1">Elegir mi pieza</button><button class="btn btn--ghost" id="clubNotify">Avísame del Bucal</button></div>
+      </div>
+      <footer class="club__ft mono rv" style="--d:3">
+        <img src="assets/logo/lockup.png" alt="Criminal">
+        <nav><a href="#">Envíos</a><a href="#">Cambios</a><a href="#">Tallas</a><a href="#">Contacto</a><a href="#">Instagram</a></nav>
+        <span>© 2026</span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- navegación inferior, sutil -->
+<nav class="bt" id="bt" aria-label="Navegación">
+  <span class="bt__hint mono" id="btHint">Baja ↓</span>
+  <div class="bt__ticks" id="btTicks"></div>
+  <div class="bt__arr"><button id="btPrev" aria-label="Sección anterior">↑</button><button id="btNext" aria-label="Sección siguiente">↓</button></div>
+</nav>
+
+<!-- Carrito -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="cart" id="cart" aria-hidden="true" aria-label="Carrito">
+  <div class="cart__hd"><h3>Tu carrito <span id="cartCount"></span></h3><button class="x" id="cartClose" aria-label="Cerrar">✕</button></div>
+  <div class="ship" id="ship"></div>
+  <div class="cart__list" id="cartList"></div>
+  <div class="cart__ft" id="cartFt"></div>
+</aside>
+
+<!-- Pedido / aviso -->
+<div class="qv" id="co" hidden>
+  <div class="qv__box co__box" role="dialog" aria-modal="true" aria-label="Confirmar">
+    <button class="x qv__x" id="coClose" aria-label="Cerrar">✕</button>
+    <div class="co__in" id="coIn"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/products.js?v=141"></script>
+<script src="js/main.js?v=141"></script>
+<script src="js/bucal.js?v=141"></script>
+</body>
+</html>

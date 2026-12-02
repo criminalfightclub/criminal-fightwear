@@ -1,0 +1,258 @@
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SHOP=window.SHOP, PRODUCTS=window.PRODUCTS, root=document.documentElement;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const pad=n=>String(n).padStart(2,'0');
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:SHOP.currency,maximumFractionDigits:0}).format(n).replace(/\s?MXN/,'');
+const byId=id=>PRODUCTS.find(p=>p.id===id);
+const viewStyle=p=>`--f:${p.view.f};--b:${p.view.b};--s:${p.view.s}`;
+const TAC=PRODUCTS.filter(p=>p.col==='tactical'), NS=PRODUCTS.filter(p=>p.col==='nsb'), AF=PRODUCTS.filter(p=>p.col==='after');
+
+/* ============ toast ============ */
+let toastT; const toastEl=$('#toast');
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2200)}
+
+/* ============ carrito ============ */
+let cart=[]; try{cart=JSON.parse(localStorage.getItem('crim_cart')||'[]').filter(i=>byId(i.id))}catch(e){}
+const save=()=>{try{localStorage.setItem('crim_cart',JSON.stringify(cart))}catch(e){}};
+const count=()=>cart.reduce((a,i)=>a+i.qty,0);
+const subtotal=()=>cart.reduce((a,i)=>a+byId(i.id).price*i.qty,0);
+function addToCart(id,size,qty=1){
+  const f=cart.find(i=>i.id===id&&i.size===size); if(f)f.qty+=qty; else cart.push({id,size,qty});
+  save(); renderCart(); const n=$('#cartN'); n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump');
+}
+const cartEl=$('#cart'), scrim=$('#scrim'), co=$('#co'), menuPop=$('#menuPop');
+const overlay=()=>cartEl.classList.contains('open')||!co.hidden||!menuPop.hidden;
+function openCart(){closeMenu();cartEl.classList.add('open');cartEl.setAttribute('aria-hidden','false');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'))}
+function closeCart(){cartEl.classList.remove('open');cartEl.setAttribute('aria-hidden','true');scrim.classList.remove('on');setTimeout(()=>{if(!cartEl.classList.contains('open'))scrim.hidden=true},300)}
+function renderCart(){
+  const n=count(), sub=subtotal(), bn=$('#cartN'); bn.textContent=n; bn.classList.toggle('on',n>0);
+  $('#cartCount').textContent=n?`(${n})`:'';
+  const ship=$('#ship');
+  if(SHOP.freeShipFrom>0&&n){const left=SHOP.freeShipFrom-sub; ship.hidden=false; ship.classList.toggle('ok',left<=0);
+    ship.innerHTML=(left<=0?'Tienes envío gratis':`Te faltan <b>${money(left)}</b> para envío gratis`)+`<div class="ship__bar"><i style="width:${Math.min(100,sub/SHOP.freeShipFrom*100)}%"></i></div>`;
+  } else ship.hidden=true;
+  const list=$('#cartList'), ft=$('#cartFt');
+  if(!n){list.innerHTML=`<div class="cart__empty"><img src="assets/logo/claws.png" alt=""><p>Tu carrito está vacío.</p><button class="btn btn--ghost" data-close>Seguir viendo</button></div>`;ft.hidden=true;return}
+  list.innerHTML=cart.map((it,i)=>{const p=byId(it.id);return `
+    <div class="it"><span class="pimg" style="${viewStyle(p)}"><img src="${p.img}" alt=""></span>
+      <div><h4>${p.name}</h4><p>${p.sub.split('·')[0].trim()} · Talla ${it.size}</p>
+        <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Más">+</button></div></div>
+      <div class="it__r"><span class="price">${money(p.price*it.qty)}</span><button class="rm" data-rm="${i}">Quitar</button></div></div>`}).join('');
+  ft.hidden=false;
+  ft.innerHTML=`<div class="sub"><span>Subtotal</span><span>${money(sub)}</span></div><small>Envío calculado al confirmar el pedido.</small>
+    <button class="btn btn--main" id="goCo">Finalizar pedido</button><button class="link" data-close>Seguir comprando</button>`;
+}
+cartEl.addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]'), rm=e.target.closest('[data-rm]');
+  if(q){const it=cart[+q.dataset.q];it.qty+=+q.dataset.d;if(it.qty<1)cart.splice(+q.dataset.q,1);save();renderCart()}
+  else if(rm){cart.splice(+rm.dataset.rm,1);save();renderCart()}
+  else if(e.target.closest('[data-close]'))closeCart();
+  else if(e.target.closest('#goCo'))openCheckout();
+});
+$('#cartBtn').onclick=openCart; $('#cartClose').onclick=closeCart; scrim.onclick=closeCart;
+
+/* ============ tallas ============ */
+function sizeRow(p){
+  const row=document.createElement('div'); row.className='szs'; row.setAttribute('role','radiogroup'); row.setAttribute('aria-label','Talla'); let sel=null;
+  row.innerHTML=p.sizes.map(s=>`<button type="button" role="radio" aria-checked="false" data-s="${s}">${s}</button>`).join('');
+  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.s;$$('button',row).forEach(x=>x.setAttribute('aria-checked',x===b));row.classList.remove('need')});
+  row.get=()=>sel; row.warn=()=>{row.classList.remove('need');void row.offsetWidth;row.classList.add('need');toast('Elige tu talla')};
+  return row;
+}
+function buyHandler(p,getRow,after){
+  return ()=>{const s=getRow().get(); if(!s)return getRow().warn(); addToCart(p.id,s); toast(`${p.name} · Talla ${s} agregado`); after?after():openCart()};
+}
+
+/* ============ motor del recorrido vertical ============ */
+const deck=$('#deck'), slides=$$('.slide'), N=slides.length;
+let H=innerHeight; const measure=()=>{H=slides[0].offsetHeight||innerHeight; lastPos=-1}; addEventListener('resize',measure);
+slides.forEach(s=>{s.__in=$('.slide__in',s); s.__tint=s.dataset.tint.split(',').map(Number); s.__par=$$('[data-par]',s).map(el=>[el,+el.dataset.par])});
+const bgm=$('.bgm'), m1=$('.m1'), m2=$('.m2'), m3=$('.m3');
+let target=0, pos=0, dragging=false, curIdx=-1;
+let lastPos=-1;
+const inner={};                      // carruseles internos por escena: {can(d), move(d)}
+const go=i=>{target=clamp(Math.round(i),0,N-1)};
+const active=()=>Math.round(target);
+function side(d){const s=inner[active()]; if(s&&s.can(d)){s.move(d);return true}return false}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){go(+g.dataset.go)}});
+
+/* ---- tabs/menu/ticks ---- */
+const menuList=$('#menuList'), ticks=$('#btTicks'), tbCur=$('#tbCur'), btPrev=$('#btPrev'), btNext=$('#btNext');
+const items=[]; let lastGroup=null;
+slides.forEach((s,i)=>{
+  const g=s.dataset.group||null;
+  if(g!==lastGroup){ if(g)menuList.insertAdjacentHTML('beforeend',`<span class="g">${g}</span>`); if(i>0)ticks.insertAdjacentHTML('beforeend','<span class="gap"></span>'); lastGroup=g; }
+  const li=document.createElement('li'); li.innerHTML=`<button><i>${pad(i)}</i>${s.dataset.label}</button>`; li.firstChild.onclick=()=>{go(i);closeMenu()}; menuList.appendChild(li);
+  const t=document.createElement('button'); t.setAttribute('aria-label',s.dataset.label); t.title=s.dataset.label; t.onclick=()=>go(i); ticks.appendChild(t);
+  items.push([li.firstChild,t]);
+});
+function openMenu(){menuPop.hidden=false;$('#menuBtn').setAttribute('aria-expanded','true')}
+function closeMenu(){menuPop.hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
+$('#menuBtn').addEventListener('click',e=>{e.stopPropagation();menuPop.hidden?openMenu():closeMenu()});
+document.addEventListener('click',e=>{if(!menuPop.hidden&&!menuPop.contains(e.target))closeMenu()});
+$('#tbHome').onclick=e=>{e.preventDefault();go(0)};
+btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
+function onSlideChange(i){
+  items.forEach(([m,t],k)=>{m.classList.toggle('on',k===i);t.classList.toggle('on',k===i)});
+  const s=slides[i]; tbCur.textContent=`${pad(i)} — ${s.dataset.group?s.dataset.group+' · ':''}${s.dataset.label}`;
+  btPrev.disabled=i===0; btNext.disabled=i===N-1;
+  if(i>0)$('#btHint').style.opacity=0;
+}
+
+/* ---- entrada: rueda/teclas/tacto ----
+   Abajo/arriba = cambia de escena (sin tener que recorrer el carrusel). Izquierda/derecha = mueve el carrusel. */
+let navT=0, quiet=0;
+addEventListener('wheel',e=>{
+  if(overlay())return;
+  const ay=Math.abs(e.deltaY), ax=Math.abs(e.deltaX); if(Math.max(ax,ay)<6)return;
+  const horiz=ax>ay*1.2;
+  const sl=slides[active()];
+  if(!horiz&&sl.scrollHeight>sl.clientHeight+4){const d=e.deltaY, end=d>0?sl.scrollTop+sl.clientHeight>=sl.scrollHeight-2:sl.scrollTop<=0; if(!end)return}
+  e.preventDefault(); const now=performance.now();
+  if(now-navT<(horiz?330:460)||now<quiet){quiet=now+140;return}
+  navT=now; quiet=now+140;
+  if(horiz)side(e.deltaX>0?1:-1); else go(active()+(e.deltaY>0?1:-1));
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCart();closeCo();closeMenu();return}
+  if(overlay()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'){e.preventDefault();side(1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();side(-1)}
+  else if(e.key==='ArrowDown'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){e.preventDefault();go(active()+1)}
+  else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)){e.preventDefault();go(active()-1)}
+  else if(e.key==='Home'){go(0)} else if(e.key==='End'){go(N-1)}
+});
+let tx=0,ty=0,axis=null,p0=0,tdx=0,tdy=0;
+deck.addEventListener('touchstart',e=>{if(overlay())return;const t=e.touches[0];tx=t.clientX;ty=t.clientY;axis=null;p0=pos;tdx=tdy=0},{passive:true});
+deck.addEventListener('touchmove',e=>{
+  if(overlay())return; const t=e.touches[0], dx=t.clientX-tx, dy=t.clientY-ty; tdx=dx; tdy=dy;
+  if(!axis&&(Math.abs(dx)>9||Math.abs(dy)>9)){axis=Math.abs(dy)>=Math.abs(dx)?'y':'x'; if(axis==='y')dragging=true}
+  if(dragging){pos=clamp(p0-dy/H,0,N-1)}
+},{passive:true});
+deck.addEventListener('touchend',()=>{
+  if(axis==='x'&&Math.abs(tdx)>38){side(tdx<0?1:-1)}
+  else if(dragging){dragging=false; const base=Math.round(p0); target=Math.abs(tdy)>H*.11?clamp(base+(tdy<0?1:-1),0,N-1):base}
+  axis=null; dragging=false;
+});
+
+/* ============ COVERFLOW (Tactical y Nueva Sangre) ============ */
+const cfFrames=[];
+function coverflow(o){
+  const {cf,bg,info,numEl,list,prev,next,spread,label}=o;
+  let idx=0,pos=0,done=false,drag=false,dx0=0,down=false,row=null;
+  const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${p.name}" ${i>1?'loading="lazy"':''}>`;d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
+  info.innerHTML=`<div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="btn btn--main ti__add">Agregar al carrito</button></div>`;
+  const dots=$('.ti__dots',info); list.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.title=p.name;b.setAttribute('aria-label',p.name);b.onclick=()=>set(i);dots.appendChild(b)});
+  function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
+  function set(i){
+    idx=clamp(i,0,list.length-1); const p=list[idx];
+    $('.ti__code',info).textContent=p.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
+    bg.textContent=p.name; bg.style.setProperty('--c',p.color); info.style.setProperty('--c',p.color);
+    $$('button',dots).forEach((b,k)=>b.classList.toggle('on',k===idx));
+    row=sizeRow(p); $('.ti__sz',info).replaceChildren(row); done=false; style();
+    if(o.onSet)o.onSet(p,idx);
+  }
+  $('.ti__add',info).onclick=()=>buyHandler(list[idx],()=>row)();
+  prev.onclick=()=>set(idx-1); next.onclick=()=>set(idx+1);
+  cf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dx0=e.clientX;drag=false;down=true}});
+  addEventListener('pointermove',e=>{if(down&&Math.abs(e.clientX-dx0)>70){drag=true;down=false;set(idx+(e.clientX<dx0?1:-1));setTimeout(()=>drag=false,250)}});
+  addEventListener('pointerup',()=>{down=false});
+  cfFrames.push(()=>{
+    if(pos===idx&&done)return; pos+=(idx-pos)*.14; if(Math.abs(idx-pos)<.001){pos=idx;done=true}else done=false;
+    const W=items[0].offsetWidth||600;
+    items.forEach((d,i)=>{
+      const o=i-pos,a=Math.abs(o); if(a>2.7){d.style.visibility='hidden';return} d.style.visibility='visible';
+      const k=Math.min(a,1.7);
+      d.style.transform=`translate(-50%,-50%) translateX(${o*W*spread}px) scale(${1-.3*k})`;
+      d.style.opacity=Math.max(0,1-.5*k).toFixed(3);
+      d.style.zIndex=String(20-Math.round(a*2));
+    });
+    bg.style.transform=`translate(-50%,-50%) translateX(${((idx-pos)*5).toFixed(2)}vw)`;
+  });
+  return {set, can:d=>d>0?idx<list.length-1:idx>0, move:d=>set(idx+d), get idx(){return idx}};
+}
+const tac=coverflow({cf:$('#cf'),bg:$('#tBg'),info:$('#tInfo'),numEl:$('#tNum'),list:TAC,prev:$('#tPrev'),next:$('#tNext'),spread:.6,label:'Rashguard'});
+tac.set(0); inner[1]=tac;
+
+/* ============ NUEVA SANGRE · mismo carrusel ============ */
+const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const nsb=coverflow({cf:$('#cfN'),bg:$('#nBg'),info:$('#nInfo'),numEl:$('#nNum'),list:NS,prev:$('#nPrev'),next:$('#nNext'),spread:.52,label:'Rashguard Nueva Sangre',
+  });
+nsb.set(0); inner[2]=nsb;
+
+/* ============ WORKOUT · mismo carrusel ============ */
+const wk=coverflow({cf:$('#cfA'),bg:$('#aBg'),info:$('#aInfo'),numEl:$('#aNum'),list:AF,prev:$('#aPrev'),next:$('#aNext'),spread:.58,label:'Playera',
+  });
+wk.set(0); inner[3]=wk;
+
+/* ============ BUCAL · niveles que se llenan ============ */
+$$('.soon__feat li').forEach(li=>{
+  const lv=+li.dataset.lv, bar=$('.lv',li);
+  for(let k=0;k<10;k++){const i=document.createElement('i'); i.style.setProperty('--k',k); if(k<lv)i.className='f'+(k===lv-1?' top':''); bar.appendChild(i)}
+});
+
+/* ============ pedido / aviso ============ */
+function openCo(){co.hidden=false;requestAnimationFrame(()=>co.classList.add('on'))}
+function closeCo(){co.classList.remove('on');setTimeout(()=>{co.hidden=true},250)}
+$('#coClose').onclick=closeCo; co.addEventListener('click',e=>{if(e.target===co)closeCo()});
+function orderText(name){
+  const lines=cart.map(it=>{const p=byId(it.id);return `• ${p.name} (${p.sub.split('·')[0].trim()}) · Talla ${it.size} · x${it.qty} — ${money(p.price*it.qty)}`});
+  return `Hola, quiero hacer un pedido en CRIMINAL:\n${lines.join('\n')}\nTotal: ${money(subtotal())} ${SHOP.currency}${name?`\nNombre: ${name}`:''}`;
+}
+function sendFlow(btnLabelWa,btnLabelCopy,msgFn,doneCopy){
+  const wa=!!SHOP.whatsapp, nm=$('#coName'), msg=$('#coMsg'); const upd=()=>msg.value=msgFn(nm.value.trim()); upd(); nm.oninput=upd;
+  $('#coSend').onclick=async()=>{
+    if(wa){window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg.value)}`,'_blank','noopener')}
+    else{try{await navigator.clipboard.writeText(msg.value);toast(doneCopy)}catch(e){msg.select();toast('Selecciona y copia el texto')}}
+  };
+}
+function openCheckout(){
+  if(!cart.length)return toast('Tu carrito está vacío'); closeCart(); const wa=!!SHOP.whatsapp;
+  $('#coIn').innerHTML=`<h3>Confirma tu pedido</h3>
+    <div class="co__list">${cart.map(it=>{const p=byId(it.id);return `<div><span>${p.name} · ${it.size} · x${it.qty}</span><span>${money(p.price*it.qty)}</span></div>`}).join('')}<div><span>Total</span><span>${money(subtotal())}</span></div></div>
+    <label>Tu nombre<input id="coName" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <label>Tu pedido<textarea id="coMsg" readonly></textarea></label>
+    <button class="btn btn--main" id="coSend">${wa?'Enviar pedido por WhatsApp':'Copiar pedido'}</button>
+    <p class="co__note">${wa?'Se abre WhatsApp con tu pedido listo. Ahí acordamos pago y envío.':'Vista previa: conecta tu WhatsApp o tu pasarela de pago en js/products.js.'}</p>`;
+  sendFlow(0,0,orderText,'Pedido copiado'); openCo();
+}
+function openNotify(){
+  closeCart(); const wa=!!SHOP.whatsapp;
+  $('#coIn').innerHTML=`<h3>Avísame primero</h3><p class="co__note" style="font-size:14px;color:var(--soft)">El Bucal de Criminal sale pronto. Déjanos tu nombre y serás de los primeros en saberlo.</p>
+    <label>Tu nombre<input id="coName" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <label>Tu mensaje<textarea id="coMsg" readonly></textarea></label>
+    <button class="btn btn--main" id="coSend">${wa?'Enviar por WhatsApp':'Copiar mensaje'}</button>
+    <p class="co__note">${wa?'Se abre WhatsApp con el mensaje listo.':'Vista previa: conecta tu WhatsApp o un formulario en js/products.js.'}</p>`;
+  sendFlow(0,0,n=>`Hola, quiero que me avisen cuando salga el Bucal de CRIMINAL.${n?`\nNombre: ${n}`:''}`,'Mensaje copiado'); openCo();
+}
+$('#notifyBtn').onclick=openNotify; $('#clubNotify').onclick=openNotify;
+
+/* ============ bucle ============ */
+function frame(){
+  if(!dragging){pos+=(target-pos)*.115; if(Math.abs(target-pos)<.0006)pos=target}
+  if(pos!==lastPos){
+    lastPos=pos;
+    deck.style.transform=`translate3d(0,${(-pos*H).toFixed(2)}px,0)`;
+    m1.style.transform=`translate3d(0,${(-((pos*190)%96)).toFixed(2)}px,0)`;
+    m2.style.transform=`translate3d(0,${(-((pos*470)%320)).toFixed(2)}px,0)`;
+    m3.style.transform=`translate3d(0,${(-((pos*820)%192)).toFixed(2)}px,0)`;
+    slides.forEach((s,i)=>{
+      const o=i-pos,a=Math.abs(o);
+      s.classList.toggle('on',a<.5);
+      if(a>1.2){s.style.visibility='hidden';return} s.style.visibility='visible';
+      const el=s.__in, k=Math.min(a,1);
+      el.style.opacity=(1-k*.85).toFixed(3);
+      el.style.transform=a<.002?'none':`scale(${(1-k*.06).toFixed(4)})`;
+      s.__par.forEach(([e,kk])=>{e.style.translate=`0 ${(o*kk).toFixed(3)}vh`});
+    });
+    const i0=Math.floor(pos), i1=Math.min(N-1,i0+1), f=pos-i0;
+    bgm.style.setProperty('--tint',[0,1,2].map(c=>Math.round(lerp(slides[i0].__tint[c],slides[i1].__tint[c],f))).join(','));
+    const c=Math.round(pos); if(c!==curIdx){curIdx=c;onSlideChange(c)}
+  }
+  cfFrames.forEach(f=>f());
+  requestAnimationFrame(frame);
+}
+renderCart(); measure(); requestAnimationFrame(frame);
+})();
