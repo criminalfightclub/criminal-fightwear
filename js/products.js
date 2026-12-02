@@ -18,7 +18,7 @@ window.SHOP = {
 
 const RASH = ['XS','S','M','L','XL','XXL'];
 const TEE  = ['S','M','L','XL','XXL'];
-const P_RASH = 890, P_NSB = 990, P_TEE = 690;       // ⚠ precios de ejemplo (MXN)
+const P_RASH = 799, P_NSB = 799, P_TEE = 899;       // precios en MXN
 
 /* view: f = centro (en % del ancho de la imagen) de la vista frontal, b = de la vista trasera, s = escala */
 const RV  = {f:25.5, b:76, s:1.04};         // rashguard frente/espalda
