@@ -79,7 +79,7 @@ function side(d){const s=inner[active()]; if(s&&s.can(d)){s.move(d);return true}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){go(+g.dataset.go)}});
 
 /* ---- tabs/menu/ticks ---- */
-const menuList=$('#menuList'), ticks=$('#btTicks'), tbCur=$('#tbCur'), btPrev=$('#btPrev'), btNext=$('#btNext');
+const menuList=$('#menuList'), ticks=$('#btTicks'), btPrev=$('#btPrev'), btNext=$('#btNext');
 const items=[]; let lastGroup=null;
 slides.forEach((s,i)=>{
   const g=s.dataset.group||null;
@@ -96,7 +96,7 @@ $('#tbHome').onclick=e=>{e.preventDefault();go(0)};
 btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
 function onSlideChange(i){
   items.forEach(([m,t],k)=>{m.classList.toggle('on',k===i);t.classList.toggle('on',k===i)});
-  document.body.dataset.s=i; const s=slides[i]; tbCur.textContent=`${pad(i)} — ${s.dataset.group?s.dataset.group+' · ':''}${s.dataset.label}`;
+  document.body.dataset.s=i; const s=slides[i];
   btPrev.disabled=i===0; btNext.disabled=i===N-1;
   if(i>0)$('#btHint').style.opacity=0;
 }
@@ -235,7 +235,6 @@ function frame(){
   if(pos!==lastPos){
     lastPos=pos;
     deck.style.transform=`translate3d(0,${(-pos*H).toFixed(2)}px,0)`;
-    m1.style.transform=`translate3d(0,${(-((pos*190)%96)).toFixed(2)}px,0)`;
     m2.style.transform=`translate3d(0,${(-((pos*470)%320)).toFixed(2)}px,0)`;
     m3.style.transform=`translate3d(0,${(-((pos*820)%192)).toFixed(2)}px,0)`;
     slides.forEach((s,i)=>{

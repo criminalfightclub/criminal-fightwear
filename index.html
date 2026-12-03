@@ -13,8 +13,8 @@
 <link rel="icon" href="assets/logo/claws.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Big+Shoulders+Display:wght@300;400;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@200;300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=166">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;400;600&family=Inter:wght@200;300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=172">
 </head>
 <body data-s="0">
 
@@ -25,7 +25,6 @@
 
 <!-- pestaña superior sutil -->
 <header class="tb" id="tb">
-  <span class="tb__cur mono" id="tbCur">00 — Inicio</span>
   <a class="tb__home" href="#" id="tbHome" aria-label="Inicio"><img src="assets/logo/claws.png" alt="Criminal"></a>
   <div class="tb__r">
     <button class="tb__cart" id="cartBtn" aria-label="Abrir carrito"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></button>
@@ -41,10 +40,11 @@
   <section class="slide s-home" data-label="Inicio" data-tint="232,232,238">
     <div class="slide__in">
       <div class="home__c">
-        <img class="home__word rv" style="--d:1" src="assets/logo/wordmark.png" alt="Criminal">
-        <p class="home__fw mono rv" style="--d:2"><i></i>Fightwear<i></i></p>
-        <p class="home__wel rv" style="--d:3">Bienvenido al <b>club</b></p>
-        
+        <p class="home__wel rv" style="--d:0">Bienvenido al <b>club</b></p>
+        <div class="home__brand rv" style="--d:2">
+          <img class="home__word" src="assets/logo/wordmark.png" alt="Criminal">
+          <p class="home__fw mono"><i></i>Fightwear<i></i></p>
+        </div>
       </div>
       <nav class="home__go rv" style="--d:4" aria-label="Colecciones">
         <button data-go="1"><small class="mono">01 · Tactical Series · Nueva Sangre</small><span>Combat</span></button>
@@ -113,9 +113,6 @@
   <!-- 05 CLUB -->
   <section class="slide s-club" data-label="El club" data-tint="232,232,238">
     <div class="slide__in">
-      <img class="club__iso" src="assets/logo/claws.png" alt="" data-par="-8">
-      <img class="club__fc club__fc--l" src="assets/logo/fightclub.png" alt="" data-par="8">
-      <img class="club__fc club__fc--r" src="assets/logo/fightclub.png" alt="" data-par="-8">
       <div class="club__c">
         <img class="club__word rv" style="--d:0" src="assets/logo/wordmark.png" alt="Criminal">
         <img class="club__slogan rv" style="--d:1" src="assets/logo/slogan.png" alt="Fight Club">
@@ -156,8 +153,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/products.js?v=166"></script>
-<script src="js/main.js?v=166"></script>
-<script src="js/bucal.js?v=166"></script>
+<script src="js/products.js?v=172"></script>
+<script src="js/main.js?v=172"></script>
+<script src="js/bucal.js?v=172"></script>
 </body>
 </html>
