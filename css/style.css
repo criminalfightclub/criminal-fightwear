@@ -128,22 +128,20 @@ ul,ol{list-style:none}
 .pimg:hover img{transform:translate(calc(var(--b) * -1%),-50%)}
 
 /* ---------- 00 inicio: negro, wordmark al centro ---------- */
-.home__iso{position:absolute;left:50%;top:50%;height:128vh;width:auto;max-width:none;transform:translate(-50%,-50%);opacity:.028;pointer-events:none}
-.home__c{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);width:min(640px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center}
-.home__claws{width:34px;height:auto;opacity:.9;margin-bottom:20px}
-.home__word{width:clamp(250px,25vw,430px);height:auto;filter:drop-shadow(0 0 40px rgba(255,255,255,.14))}
-.home__fw{display:flex;align-items:center;gap:18px;margin-top:16px;color:#9a9aa2;letter-spacing:.7em;font-size:10px;padding-left:.7em}
-.home__fw i{display:block;width:clamp(40px,6vw,92px);height:1px;background:linear-gradient(90deg,transparent,#5a5a60)}
+.home__c{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:96vw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.home__word{width:clamp(120px,11vw,190px);height:auto;opacity:.62}
+.home__fw{display:flex;align-items:center;gap:14px;margin-top:12px;color:#6d6d74;letter-spacing:.7em;font-size:8.5px;padding-left:.7em}
+.home__fw i{display:block;width:clamp(26px,3.4vw,56px);height:1px;background:linear-gradient(90deg,transparent,#4a4a50)}
 .home__fw i:last-child{transform:scaleX(-1)}
-.home__wel{margin-top:30px;font-family:var(--f-edge);font-weight:300;text-transform:uppercase;font-size:clamp(17px,1.7vw,25px);letter-spacing:.52em;padding-left:.52em;color:#d6d6db}
+.home__wel{margin-top:clamp(34px,6vh,64px);font-family:var(--f-edge);font-weight:300;text-transform:uppercase;font-size:clamp(34px,7.4vw,128px);line-height:1;letter-spacing:.3em;padding-left:.3em;color:#e4e4e8;white-space:nowrap}
 .home__wel b{font-weight:600;color:#fff}
-.home__go{position:absolute;left:6vw;right:6vw;bottom:9vh;display:grid;grid-template-columns:1fr 1px 1fr;align-items:end}
+.home__go{position:absolute;left:14vw;right:14vw;bottom:5vh;display:grid;grid-template-columns:1fr 1px 1fr;align-items:end}
 .home__go i{align-self:stretch;background:linear-gradient(transparent,#3a3a3e 30%,#3a3a3e 70%,transparent)}
-.home__go button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 2vw;color:#d6d6db}
+.home__go button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 2vw;color:#d6d6db}
 .home__go small{color:#6d6d72;font-size:9.5px;transition:color .4s}
-.home__go span{position:relative;font-family:var(--f-edge);font-weight:300;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(40px,7.6vw,128px);line-height:.95;transition:letter-spacing .6s var(--ease),color .4s}
+.home__go span{position:relative;font-family:var(--f-edge);font-weight:300;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(26px,3.3vw,54px);line-height:.95;transition:letter-spacing .6s var(--ease),color .4s}
 .home__go span::after{content:"";position:absolute;left:50%;right:50%;bottom:-6px;height:1px;background:#fff;transition:left .6s var(--ease),right .6s var(--ease)}
-.home__go button:hover span,.home__go button:focus-visible span{color:#fff;letter-spacing:.17em}
+.home__go button:hover span,.home__go button:focus-visible span{color:#fff;letter-spacing:.18em}
 .home__go button:hover span::after,.home__go button:focus-visible span::after{left:6%;right:6%}
 .home__go button:hover small{color:var(--soft)}
 
@@ -290,10 +288,11 @@ ul,ol{list-style:none}
 @media (max-width:900px){
   .tb__cur,.bt__hint,.bt__arr,.vlab,.cnt,.club__fc,.cfa{display:none}
   /* inicio */
-  .home__word{width:min(64vw,270px)}
+  .home__word{width:min(34vw,140px)}
+  .home__wel{font-size:9.4vw;letter-spacing:.2em;padding-left:.2em;white-space:normal;line-height:1.12}
+  .home__wel b{display:block}
   .home__fw{letter-spacing:.5em;gap:12px}
-  .home__iso{height:90vh}
-  .home__go{bottom:7vh}.home__go span{font-size:clamp(34px,11vw,60px)}.home__go small{font-size:8px;letter-spacing:.14em;text-align:center}.home__go button{padding:6px 1vw}
+  .home__go{left:5vw;right:5vw;bottom:6vh}.home__go span{font-size:clamp(24px,7.4vw,38px)}.home__go small{font-size:8px;letter-spacing:.14em;text-align:center}.home__go button{padding:6px 1vw}
   /* tactical */
   .ed{top:50px}.ed__t{font-size:11.5vw;white-space:normal}.ed__t--nsb{font-size:12.4vw}
   .cf{top:120px;bottom:230px}
@@ -325,3 +324,6 @@ ul,ol{list-style:none}
   .slide__in{min-height:640px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+
+body[data-s="0"] .tb__home{opacity:0;pointer-events:none}
+body[data-s="0"] .bt__hint{opacity:0!important}

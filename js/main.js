@@ -96,7 +96,7 @@ $('#tbHome').onclick=e=>{e.preventDefault();go(0)};
 btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
 function onSlideChange(i){
   items.forEach(([m,t],k)=>{m.classList.toggle('on',k===i);t.classList.toggle('on',k===i)});
-  const s=slides[i]; tbCur.textContent=`${pad(i)} — ${s.dataset.group?s.dataset.group+' · ':''}${s.dataset.label}`;
+  document.body.dataset.s=i; const s=slides[i]; tbCur.textContent=`${pad(i)} — ${s.dataset.group?s.dataset.group+' · ':''}${s.dataset.label}`;
   btPrev.disabled=i===0; btNext.disabled=i===N-1;
   if(i>0)$('#btHint').style.opacity=0;
 }
