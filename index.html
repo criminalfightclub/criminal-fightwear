@@ -13,8 +13,8 @@
 <link rel="icon" href="assets/logo/claws.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=201">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=213">
 </head>
 <body data-s="0">
 
@@ -25,10 +25,12 @@
 
 <!-- pestaña superior sutil -->
 <header class="tb" id="tb">
+  <div class="tb__l">
+    <button class="menu-btn" id="menuBtn" aria-label="Secciones" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
   <a class="tb__home" href="#" id="tbHome" aria-label="Inicio"><img src="assets/logo/claws.png" alt="Criminal"></a>
   <div class="tb__r">
-    <button class="tb__cart" id="cartBtn" aria-label="Abrir carrito"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></button>
-    <button class="menu-btn" id="menuBtn" aria-label="Secciones" aria-expanded="false"><i></i><i></i><i></i></button>
+    <button class="tb__cart" id="cartBtn" aria-label="Abrir carrito"><span>Carrito</span><span class="tb__n">(<b id="cartN">0</b>)</span></button>
   </div>
 </header>
 <div class="menu-pop" id="menuPop" hidden><small class="mono">Secciones</small><ol id="menuList"></ol></div>
@@ -71,7 +73,7 @@
   <section class="slide s-nsb" data-label="Nueva Sangre" data-group="Combat" data-tint="232,232,238">
     <div class="slide__in">
       <div class="tac__bg shout" id="nBg" data-par="-16" aria-hidden="true">Tinto</div>
-      <div class="ed rv" style="--d:0"><p class="mono ed__k"><b>Combat</b> · Colaboración</p><h2 class="shout ed__t ed__t--nsb" aria-label="Criminal por Nueva Sangre">CRIMINAL<b class="ed__x">X</b><wbr>NUEVASANGRE</h2></div>
+      <div class="ed rv" style="--d:0"><p class="mono ed__k"><b>Combat</b> · Colaboración</p><h2 class="shout ed__t ed__t--nsb" aria-label="Criminal por Nueva Sangre">CRIMINAL<b class="ed__x">X</b><wbr>NUEVA SANGRE</h2></div>
       <p class="cnt mono rv" style="--d:0"><b id="nNum">01</b> / 05</p>
       <div class="cf cf--wide" id="cfN"></div>
       <button class="cfa cfa--p" id="nPrev" aria-label="Anterior">←</button>
@@ -153,8 +155,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/products.js?v=201"></script>
-<script src="js/main.js?v=201"></script>
-<script src="js/bucal.js?v=201"></script>
+<script src="js/products.js?v=213"></script>
+<script src="js/main.js?v=213"></script>
+<script src="js/bucal.js?v=213"></script>
 </body>
 </html>
