@@ -83,18 +83,23 @@ const menuList=$('#menuList'), ticks=$('#btTicks'), btPrev=$('#btPrev'), btNext=
 const items=[]; let lastGroup=null;
 slides.forEach((s,i)=>{
   const g=s.dataset.group||null;
-  if(g!==lastGroup){ if(g)menuList.insertAdjacentHTML('beforeend',`<span class="g">${g}</span>`); if(i>0)ticks.insertAdjacentHTML('beforeend','<span class="gap"></span>'); lastGroup=g; }
-  const li=document.createElement('li'); li.innerHTML=`<button><i>${pad(i)}</i>${s.dataset.label}</button>`; li.firstChild.onclick=()=>{go(i);closeMenu()}; menuList.appendChild(li);
+  if(g!==lastGroup){ if(i>0)ticks.insertAdjacentHTML('beforeend','<span class="gap"></span>'); lastGroup=g; }
+  const li=document.createElement('li'); li.innerHTML=`<button>${s.dataset.label}</button>`; li.firstChild.onclick=()=>{go(i);closeMenu()}; menuList.appendChild(li);
   const t=document.createElement('button'); t.setAttribute('aria-label',s.dataset.label); t.title=s.dataset.label; t.onclick=()=>go(i); ticks.appendChild(t);
   items.push([li.firstChild,t]);
 });
 function openMenu(){menuPop.hidden=false;$('#menuBtn').setAttribute('aria-expanded','true')}
 function closeMenu(){menuPop.hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 $('#menuBtn').addEventListener('click',e=>{e.stopPropagation();menuPop.hidden?openMenu():closeMenu()});
+$('#menuX').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menuPop.hidden)closeMenu()});
 document.addEventListener('click',e=>{if(!menuPop.hidden&&!menuPop.contains(e.target))closeMenu()});
 $('#tbHome').onclick=e=>{e.preventDefault();go(0)};
 btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
+let prevSlide=0;
 function onSlideChange(i){
+  /* barra superior: se oculta al bajar, vuelve al subir y siempre está en el inicio */
+  $('#tb').classList.toggle('hide',i>prevSlide&&i>0); if(i<prevSlide||i===0)$('#tb').classList.remove('hide'); prevSlide=i;
   items.forEach(([m,t],k)=>{m.classList.toggle('on',k===i);t.classList.toggle('on',k===i)});
   document.body.dataset.s=i; const s=slides[i];
   btPrev.disabled=i===0; btNext.disabled=i===N-1;
