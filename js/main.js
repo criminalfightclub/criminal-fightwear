@@ -99,7 +99,8 @@ btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
 let prevSlide=0;
 function onSlideChange(i){
   /* barra superior: se oculta al bajar, vuelve al subir y siempre está en el inicio */
-  $('#tb').classList.toggle('hide',i>prevSlide&&i>0); if(i<prevSlide||i===0)$('#tb').classList.remove('hide'); prevSlide=i;
+  $('#tb').classList.toggle('min',i>prevSlide&&i>0); if(i<prevSlide||i===0)$('#tb').classList.remove('min'); prevSlide=i;
+  $$('.tinfo.open').forEach(t=>t.classList.remove('open'));
   items.forEach(([m,t],k)=>{m.classList.toggle('on',k===i);t.classList.toggle('on',k===i)});
   document.body.dataset.s=i; const s=slides[i];
   btPrev.disabled=i===0; btNext.disabled=i===N-1;
@@ -148,12 +149,16 @@ function coverflow(o){
   const {cf,bg,info,numEl,list,prev,next,spread,label}=o;
   let idx=0,pos=0,done=false,drag=false,dx0=0,down=false,row=null;
   const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${p.name}" ${i>1?'loading="lazy"':''}>`;d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
-  info.innerHTML=`<div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div>`;
+  info.innerHTML=`<button class="ti__bar" type="button" aria-expanded="false"><span class="ti__bn"><b class="ti__bt"></b><i class="ti__bc"></i></span><span class="ti__go">Comprar <em aria-hidden="true">↑</em></span></button><div class="ti__sheet"><button class="ti__x" type="button" aria-label="Cerrar">×</button><div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div></div>`;
+  const tOpen=v=>{info.classList.toggle('open',v);$('.ti__bar',info).setAttribute('aria-expanded',v)};
+  $('.ti__bar',info).onclick=e=>{e.stopPropagation();tOpen(!info.classList.contains('open'))}; $('.ti__x',info).onclick=()=>tOpen(false);
+  document.addEventListener('click',e=>{if(info.classList.contains('open')&&!info.contains(e.target))tOpen(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&info.classList.contains('open'))tOpen(false)});
   const dots=$('.ti__dots',info); list.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.title=p.name;b.setAttribute('aria-label',p.name);b.onclick=()=>set(i);dots.appendChild(b)});
   function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
   function set(i){
     idx=clamp(i,0,list.length-1); const p=list[idx];
-    $('.ti__code',info).textContent=p.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
+    $('.ti__bt',info).textContent=p.name; $('.ti__bc',info).textContent=p.tag; $('.ti__code',info).textContent=p.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
     bg.textContent=p.name; bg.style.setProperty('--c',p.color); info.style.setProperty('--c',p.color);
     $$('button',dots).forEach((b,k)=>b.classList.toggle('on',k===idx));
     row=sizeRow(p); $('.ti__sz',info).replaceChildren(row); done=false; style();
