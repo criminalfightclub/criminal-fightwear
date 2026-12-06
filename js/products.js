@@ -16,8 +16,8 @@ window.SHOP = {
   ],
 };
 
-const RASH = ['XS','S','M','L','XL','XXL'];
-const TEE  = ['S','M','L','XL','XXL'];
+const RASH = ['S','M','L'];
+const TEE  = ['S','M','L'];
 const P_RASH = 799, P_NSB = 799, P_TEE = 899;       // precios en MXN
 
 /* view: f = centro (en % del ancho de la imagen) de la vista frontal, b = de la vista trasera, s = escala */

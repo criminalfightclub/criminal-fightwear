@@ -143,7 +143,7 @@ function coverflow(o){
   const {cf,bg,info,numEl,list,prev,next,spread,label}=o;
   let idx=0,pos=0,done=false,drag=false,dx0=0,down=false,row=null;
   const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${p.name}" ${i>1?'loading="lazy"':''}>`;d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
-  info.innerHTML=`<div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="btn btn--main ti__add">Agregar al carrito</button></div>`;
+  info.innerHTML=`<div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div>`;
   const dots=$('.ti__dots',info); list.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.title=p.name;b.setAttribute('aria-label',p.name);b.onclick=()=>set(i);dots.appendChild(b)});
   function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
   function set(i){
