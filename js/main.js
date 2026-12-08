@@ -130,18 +130,28 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)){e.preventDefault();go(active()-1)}
   else if(e.key==='Home'){go(0)} else if(e.key==='End'){go(N-1)}
 });
-let tx=0,ty=0,axis=null,p0=0,tdx=0,tdy=0;
-deck.addEventListener('touchstart',e=>{if(overlay())return;const t=e.touches[0];tx=t.clientX;ty=t.clientY;axis=null;p0=pos;tdx=tdy=0},{passive:true});
-deck.addEventListener('touchmove',e=>{
-  if(overlay())return; const t=e.touches[0], dx=t.clientX-tx, dy=t.clientY-ty; tdx=dx; tdy=dy;
-  if(!axis&&(Math.abs(dx)>9||Math.abs(dy)>9)){axis=Math.abs(dy)>=Math.abs(dx)?'y':'x'; if(axis==='y')dragging=true}
-  if(dragging){pos=clamp(p0-dy/H,0,N-1)}
+let tx=0,ty=0,tt=0,axis=null,p0=0,tdx=0,tdy=0,stepX=0,stepped=false,onSheet=false;
+deck.addEventListener('touchstart',e=>{
+  if(overlay()||e.touches.length>1)return;
+  onSheet=!!e.target.closest('.ti__sheet');
+  const t=e.touches[0]; tx=t.clientX; ty=t.clientY; tt=performance.now(); axis=null; p0=pos; tdx=tdy=0; stepX=0; stepped=false; dragging=false;
 },{passive:true});
-deck.addEventListener('touchend',()=>{
-  if(axis==='x'&&Math.abs(tdx)>38){side(tdx<0?1:-1)}
-  else if(dragging){dragging=false; const base=Math.round(p0); target=Math.abs(tdy)>H*.11?clamp(base+(tdy<0?1:-1),0,N-1):base}
-  axis=null; dragging=false;
-});
+deck.addEventListener('touchmove',e=>{
+  if(overlay()||e.touches.length>1)return;
+  const t=e.touches[0], dx=t.clientX-tx, dy=t.clientY-ty; tdx=dx; tdy=dy;
+  if(onSheet){ if(dy>46&&Math.abs(dy)>Math.abs(dx)){$$('.tinfo.open').forEach(x=>x.classList.remove('open'));onSheet=false} return }
+  if(!axis&&(Math.abs(dx)>8||Math.abs(dy)>8)){axis=Math.abs(dy)>Math.abs(dx)*1.1?'y':'x'; if(axis==='y')dragging=true}
+  if(axis==='y'&&dragging){pos=clamp(p0-dy/H,0,N-1)}
+  else if(axis==='x'&&Math.abs(dx-stepX)>64){ if(side(dx<stepX?1:-1))stepped=true; stepX=dx }   // el carrusel avanza mientras arrastras
+},{passive:true});
+function endTouch(){
+  const dt=Math.max(1,performance.now()-tt), vy=tdy/dt, vx=tdx/dt;
+  if(axis==='x'){ if(!stepped&&(Math.abs(tdx)>30||Math.abs(vx)>.35))side(tdx<0?1:-1) }
+  else if(dragging){ const base=Math.round(p0), flick=Math.abs(vy)>.35&&Math.abs(tdy)>24;
+    target=(Math.abs(tdy)>H*.12||flick)?clamp(base+(tdy<0?1:-1),0,N-1):base }
+  axis=null; dragging=false; onSheet=false;
+}
+deck.addEventListener('touchend',endTouch); deck.addEventListener('touchcancel',endTouch);
 
 /* ============ COVERFLOW (Tactical y Nueva Sangre) ============ */
 const cfFrames=[];
@@ -240,28 +250,39 @@ function openNotify(){
 $('#notifyBtn').onclick=openNotify; $('#clubNotify').onclick=openNotify;
 
 /* ============ bucle ============ */
-function frame(){
-  if(!dragging){pos+=(target-pos)*.115; if(Math.abs(target-pos)<.0006)pos=target}
+let lastT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000)||.016; lastT=now;
+  if(!dragging){pos+=(target-pos)*(1-Math.exp(-dt*7.4)); if(Math.abs(target-pos)<.0008)pos=target}
   if(pos!==lastPos){
     lastPos=pos;
     deck.style.transform=`translate3d(0,${(-pos*H).toFixed(2)}px,0)`;
-    m2.style.transform=`translate3d(0,${(-((pos*470)%320)).toFixed(2)}px,0)`;
-    m3.style.transform=`translate3d(0,${(-((pos*820)%192)).toFixed(2)}px,0)`;
     slides.forEach((s,i)=>{
       const o=i-pos,a=Math.abs(o);
+      if(a>1.2){ if(s.__vis!==0){s.style.visibility='hidden';s.__vis=0;s.classList.remove('on')} return }
+      if(s.__vis!==1){s.style.visibility='visible';s.__vis=1}
       s.classList.toggle('on',a<.5);
-      if(a>1.2){s.style.visibility='hidden';return} s.style.visibility='visible';
       const el=s.__in, k=Math.min(a,1);
       el.style.opacity=(1-k*.85).toFixed(3);
       el.style.transform=a<.002?'none':`scale(${(1-k*.06).toFixed(4)})`;
       s.__par.forEach(([e,kk])=>{e.style.translate=`0 ${(o*kk).toFixed(3)}vh`});
     });
-    const i0=Math.floor(pos), i1=Math.min(N-1,i0+1), f=pos-i0;
-    bgm.style.setProperty('--tint',[0,1,2].map(c=>Math.round(lerp(slides[i0].__tint[c],slides[i1].__tint[c],f))).join(','));
-    const c=Math.round(pos); if(c!==curIdx){curIdx=c;onSlideChange(c)}
+    const c=Math.round(pos); if(c!==curIdx){curIdx=c;bgm.style.setProperty('--tint',slides[c].__tint.join(','));onSlideChange(c)}
   }
   cfFrames.forEach(f=>f());
   requestAnimationFrame(frame);
 }
+/* ---- bienvenida: cada línea abarca el ancho de la pantalla ---- */
+const welEl=$('.home__wel'), wLines=$$('.wl',welEl);
+function fitHome(){
+  const W=welEl.clientWidth; if(!W)return;
+  const mob=innerWidth<=900;
+  wLines.forEach(l=>l.style.fontSize='100px');
+  const nat=wLines.map(l=>[...l.children].reduce((a,t)=>a+t.offsetWidth,0)+(l.children.length>1?34:0));
+  let fs=nat.map(n=>W/n*100);
+  if(!mob){const hmax=Math.max(innerHeight,600)*.46/(wLines.length*.84), f=Math.min(fs[0],hmax); fs=fs.map(()=>f)}
+  wLines.forEach((l,i)=>l.style.fontSize=fs[i].toFixed(1)+'px');
+}
+fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 renderCart(); measure(); requestAnimationFrame(frame);
 })();
