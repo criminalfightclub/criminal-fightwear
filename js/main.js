@@ -207,6 +207,12 @@ const wk=coverflow({cf:$('#cfA'),bg:$('#aBg'),info:$('#aInfo'),numEl:$('#aNum'),
   });
 wk.set(0); inner[3]=wk;
 
+/* ============ BUCAL · niveles que se llenan ============ */
+$$('.soon__feat li').forEach(li=>{
+  const lv=+li.dataset.lv, bar=$('.lv',li);
+  for(let k=0;k<10;k++){const i=document.createElement('i'); i.style.setProperty('--k',k); if(k<lv)i.className='f'+(k===lv-1?' top':''); bar.appendChild(i)}
+});
+
 /* ============ pedido / aviso ============ */
 function openCo(){co.hidden=false;requestAnimationFrame(()=>co.classList.add('on'))}
 function closeCo(){co.classList.remove('on');setTimeout(()=>{co.hidden=true},250)}
@@ -274,7 +280,7 @@ function fitHome(){
   l.style.fontSize='100px'; l.style.setProperty('--sy','1');
   const fs=W/t.offsetWidth*100;
   l.style.fontSize=fs.toFixed(1)+'px';
-  l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):1.12).toFixed(2));
+  l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):Math.min(3.2,Math.max(1.2,innerHeight*.44/(fs*.7)))).toFixed(2));
 }
 fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 renderCart(); measure(); requestAnimationFrame(frame);
