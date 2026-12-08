@@ -207,12 +207,6 @@ const wk=coverflow({cf:$('#cfA'),bg:$('#aBg'),info:$('#aInfo'),numEl:$('#aNum'),
   });
 wk.set(0); inner[3]=wk;
 
-/* ============ BUCAL · niveles que se llenan ============ */
-$$('.soon__feat li').forEach(li=>{
-  const lv=+li.dataset.lv, bar=$('.lv',li);
-  for(let k=0;k<10;k++){const i=document.createElement('i'); i.style.setProperty('--k',k); if(k<lv)i.className='f'+(k===lv-1?' top':''); bar.appendChild(i)}
-});
-
 /* ============ pedido / aviso ============ */
 function openCo(){co.hidden=false;requestAnimationFrame(()=>co.classList.add('on'))}
 function closeCo(){co.classList.remove('on');setTimeout(()=>{co.hidden=true},250)}
@@ -240,12 +234,12 @@ function openCheckout(){
 }
 function openNotify(){
   closeCart(); const wa=!!SHOP.whatsapp;
-  $('#coIn').innerHTML=`<h3>Avísame primero</h3><p class="co__note" style="font-size:14px;color:var(--soft)">El Bucal de Criminal sale pronto. Déjanos tu nombre y serás de los primeros en saberlo.</p>
+  $('#coIn').innerHTML=`<h3>Avísame primero</h3><p class="co__note" style="font-size:14px;color:var(--soft)">El Strikeguard de Criminal sale pronto. Déjanos tu nombre y serás de los primeros en saberlo.</p>
     <label>Tu nombre<input id="coName" autocomplete="name" placeholder="Nombre y apellido"></label>
     <label>Tu mensaje<textarea id="coMsg" readonly></textarea></label>
     <button class="btn btn--main" id="coSend">${wa?'Enviar por WhatsApp':'Copiar mensaje'}</button>
     <p class="co__note">${wa?'Se abre WhatsApp con el mensaje listo.':'Vista previa: conecta tu WhatsApp o un formulario en js/products.js.'}</p>`;
-  sendFlow(0,0,n=>`Hola, quiero que me avisen cuando salga el Bucal de CRIMINAL.${n?`\nNombre: ${n}`:''}`,'Mensaje copiado'); openCo();
+  sendFlow(0,0,n=>`Hola, quiero que me avisen cuando salga el Strikeguard de CRIMINAL.${n?`\nNombre: ${n}`:''}`,'Mensaje copiado'); openCo();
 }
 $('#notifyBtn').onclick=openNotify; $('#clubNotify').onclick=openNotify;
 
@@ -276,12 +270,11 @@ function frame(now){
 const welEl=$('.home__wel'), wLines=$$('.wl',welEl);
 function fitHome(){
   const W=welEl.clientWidth; if(!W)return;
-  const mob=innerWidth<=900;
-  wLines.forEach(l=>l.style.fontSize='100px');
-  const nat=wLines.map(l=>[...l.children].reduce((a,t)=>a+t.offsetWidth,0)+(l.children.length>1?34:0));
-  let fs=nat.map(n=>W/n*100);
-  if(!mob){const hmax=Math.max(innerHeight,600)*.46/(wLines.length*.84), f=Math.min(fs[0],hmax); fs=fs.map(()=>f)}
-  wLines.forEach((l,i)=>l.style.fontSize=fs[i].toFixed(1)+'px');
+  const mob=innerWidth<=900, l=wLines[0], t=l.firstElementChild;
+  l.style.fontSize='100px'; l.style.setProperty('--sy','1');
+  const fs=W/t.offsetWidth*100;
+  l.style.fontSize=fs.toFixed(1)+'px';
+  l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):1.12).toFixed(2));
 }
 fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 renderCart(); measure(); requestAnimationFrame(frame);
