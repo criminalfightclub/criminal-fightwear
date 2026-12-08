@@ -280,7 +280,7 @@ function fitHome(){
   l.style.fontSize='100px'; l.style.setProperty('--sy','1');
   const fs=W/t.offsetWidth*100;
   l.style.fontSize=fs.toFixed(1)+'px';
-  l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):Math.min(3.2,Math.max(1.2,innerHeight*.44/(fs*.7)))).toFixed(2));
+  l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):1.12).toFixed(2));
 }
 fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 renderCart(); measure(); requestAnimationFrame(frame);
