@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=283">
+<link rel="stylesheet" href="css/style.css?v=291">
 </head>
 <body data-s="0">
 
@@ -34,6 +34,11 @@
   <nav class="menu-ov__nav"><ol id="menuList"></ol></nav>
   <p class="menu-ov__ft"><span>Criminal® / M3XIC4N Fight Club</span><span>Fightwear</span></p>
 </div>
+<div class="cat-ov" id="catOv" hidden>
+  <button class="menu-ov__x" id="catX" type="button" aria-label="Cerrar catálogo">×</button>
+  <div class="cat-ov__in" id="catList"></div>
+</div>
+
 
 <!-- DECK: las secciones se recorren hacia abajo; los carruseles, hacia los lados -->
 <main class="deck" id="deck">
@@ -41,7 +46,7 @@
   <!-- 00 INICIO: negro limpio, el wordmark al centro -->
   <section class="slide s-home" data-label="Inicio" data-tint="232,232,238">
     <div class="slide__in">
-      <div class="home__vid" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video></div>
+      <div class="vid" data-set="inicio" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video></div>
       <div class="home__c">
         <h1 class="home__wel rv" style="--d:0" aria-label="Bienvenido al club"><span class="wl"><span class="wt">Bienvenido al club</span></span></h1>
         <div class="home__brand rv" style="--d:2">
@@ -51,7 +56,7 @@
       </div>
       <nav class="home__go rv" style="--d:4" aria-label="Colecciones">
         <button data-go="1"><small class="mono">01 · Tactical Series · Nueva Sangre</small><span>Combat</span></button>
-        <button data-go="3"><small class="mono">02 · Equipo de entrenamiento</small><span>Workout</span></button>
+        <button data-go="s-aft"><small class="mono">02 · Equipo de entrenamiento</small><span>Workout</span></button>
       </nav>
     </div>
   </section>
@@ -82,6 +87,18 @@
     </div>
   </section>
 
+  <!-- 02b CATÁLOGO COMPLETO (video + botón) -->
+  <section class="slide s-cat" data-label="Catálogo" data-group="Combat" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="vid" data-set="catalogo" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video></div>
+      <div class="cat__c">
+        <p class="mono cat__k rv" style="--d:0">Colección completa · <b id="catN">17</b> piezas</p>
+        <h2 class="cat__t rv" style="--d:1">Todo el<br>catálogo</h2>
+        <button class="cat__btn rv" style="--d:2" id="catOpen" type="button">Ver pieza por pieza <em aria-hidden="true">→</em></button>
+      </div>
+    </div>
+  </section>
+
   <!-- 03 WORKOUT (mismo carrusel) -->
   <section class="slide s-aft" data-label="Workout" data-tint="232,232,238">
     <div class="slide__in">
@@ -92,6 +109,15 @@
       <button class="cfa cfa--p" id="aPrev" aria-label="Anterior">←</button>
       <button class="cfa cfa--n" id="aNext" aria-label="Siguiente">→</button>
       <div class="tinfo rv" style="--d:2" id="aInfo"></div>
+    </div>
+  </section>
+
+  <!-- 03b BORN TO FIGHT (video + frase) -->
+  <section class="slide s-btf" data-label="Born to fight" data-tint="232,232,238">
+    <div class="slide__in">
+      <div class="vid" data-set="born" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video></div>
+      <h2 class="home__wel rv" style="--d:0" aria-label="Born to fight"><span class="wl"><span class="wt">Born to fight</span></span></h2>
+      <p class="btf__s mono rv" style="--d:2">Criminal® · M3XIC4N Fight Club</p>
     </div>
   </section>
 
@@ -154,8 +180,9 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/products.js?v=283"></script>
-<script src="js/main.js?v=283"></script>
-<script src="js/bucal.js?v=283"></script>
+<script src="js/products.js?v=291"></script>
+<script src="js/videos.js?v=291"></script>
+<script src="js/main.js?v=291"></script>
+<script src="js/bucal.js?v=291"></script>
 </body>
 </html>
