@@ -233,23 +233,12 @@ catList.addEventListener('click',e=>{const b=e.target.closest('.cat-ov__c'); if(
 const IG_URL='https://www.instagram.com/'+SHOP.instagram+'/';
 $$('[data-ig]').forEach(a=>a.href=IG_URL);
 const INFO={
-  envios:{k:'Entregas',t:'Envíos',wa:'Hola, quiero saber del envío a mi ciudad.',b:()=>[
-    'Enviamos a <b>todo México</b>.',
-    SHOP.freeShipFrom>0?`Envío gratis en pedidos desde <b>${money(SHOP.freeShipFrom)}</b>.`:'',
-    'En tu carrito ves cuánto te falta para el envío gratis.']},
-  cambios:{k:'Postventa',t:'Cambios',wa:'Hola, quiero hacer un cambio de talla.',b:()=>[
-    '¿No te quedó? Hacemos <b>cambio de talla</b>.',
-    'Escríbenos y lo resolvemos.']},
-  tallas:{k:'Guía',t:'Tallas',wa:'Hola, quiero ayuda para elegir mi talla.',b:()=>[
-    '<div class="info-ov__sz"><i>S</i><i>M</i><i>L</i></div>',
-    'Todas las piezas se manejan en <b>S, M y L</b>.',
-    '¿Dudas entre dos tallas? Escríbenos y te ayudamos a elegir.']},
   contacto:{k:'Escríbenos',t:'Contacto',wa:'Hola, quiero más información de CRIMINAL.',b:()=>[
     'Pedidos, cambios o dudas de las piezas: te respondemos por mensaje.']},
 };
 function openInfo(key){const d=INFO[key]; if(!d)return; closeCart(); closeMenu();
   $('#infoK').textContent=d.k; $('#infoT').textContent=d.t;
-  $('#infoB').innerHTML=d.b().filter(Boolean).map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('');
+  $('#infoB').innerHTML=d.b().filter(Boolean).map(x=>`<p>${x}</p>`).join('');
   const wa=SHOP.whatsapp?`<a class="cbtn cbtn--w" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(d.wa)}" target="_blank" rel="noopener"><span>WhatsApp</span><em>↗</em></a>`:'';
   $('#infoA').innerHTML=wa+`<a class="cbtn ${wa?'cbtn--o':'cbtn--w'}" href="${IG_URL}" target="_blank" rel="noopener"><span>Instagram</span><em>↗</em></a>`;
   infoOv.hidden=false; $('#infoX').focus() }
