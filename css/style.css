@@ -362,7 +362,10 @@ ul,ol{list-style:none}
   .club__ft{bottom:44px;justify-content:center;text-align:center}
   .club__ft nav{justify-content:center}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+/* "Reducir movimiento" (ajuste del iPhone/Android): sin transiciones y con animaciones de un solo golpe que terminan al instante.
+   Antes: animation:none + transition-duration:.01ms. Con eso el menú quedaba invisible (sus botones nacen en opacity:0 y la animación los muestra)
+   y en Safari las transiciones se quedaban "a medias" al leer medidas con JS, por lo que el titular de inicio salía de cualquier tamaño. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 
 body[data-s="0"] .bt__hint{opacity:0!important}
 

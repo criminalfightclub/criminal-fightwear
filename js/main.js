@@ -76,7 +76,7 @@ const bgm=$('.bgm'), m1=$('.m1'), m2=$('.m2'), m3=$('.m3');
 let target=0, pos=0, dragging=false, curIdx=-1;
 let lastPos=-1;
 const inner={};                      // carruseles internos por escena: {can(d), move(d)}
-const go=i=>{target=clamp(Math.round(i),0,N-1)};
+const go=i=>{target=clamp(Math.round(i),0,N-1); wake(target)};
 const active=()=>Math.round(target);
 function side(d){const s=inner[active()]; if(s&&s.can(d)){s.move(d);return true}return false}
 const slideIdx=k=>isNaN(+k)?slides.findIndex(s=>s.classList.contains(k)):+k;
@@ -102,7 +102,7 @@ $('#tbHome').onclick=e=>{e.preventDefault();go(0)};
 btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
 let prevSlide=0;
 function onSlideChange(i){
-  slides.forEach((sl,k)=>sl.scrollTop=0); vidCtl.forEach(v=>v.run(slides[i]===v.slide));
+  slides.forEach((sl,k)=>sl.scrollTop=0); vidCtl.forEach(v=>{const on=slides[i]===v.slide; v.run(on); if(on)v.kick()});
   /* barra superior: se oculta al bajar, vuelve al subir y siempre está en el inicio */
   $('#tb').classList.toggle('min',i>prevSlide&&i>0); if(i<prevSlide||i===0)$('#tb').classList.remove('min'); prevSlide=i;
   $$('.tinfo.open').forEach(t=>t.classList.remove('open'));
@@ -151,7 +151,7 @@ function endTouch(){
   const dt=Math.max(1,performance.now()-tt), vy=tdy/dt, vx=tdx/dt;
   if(axis==='x'){ if(!stepped&&(Math.abs(tdx)>30||Math.abs(vx)>.35))side(tdx<0?1:-1) }
   else if(dragging){ const base=Math.round(p0), flick=Math.abs(vy)>.35&&Math.abs(tdy)>24;
-    target=(Math.abs(tdy)>H*.12||flick)?clamp(base+(tdy<0?1:-1),0,N-1):base }
+    target=(Math.abs(tdy)>H*.12||flick)?clamp(base+(tdy<0?1:-1),0,N-1):base; wake(Math.round(target)) }
   axis=null; dragging=false; onSheet=false;
 }
 deck.addEventListener('touchend',endTouch); deck.addEventListener('touchcancel',endTouch);
@@ -314,29 +314,41 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* ---- bienvenida: cada línea abarca el ancho de la pantalla ---- */
-/* ---- tomas reales de fondo (inicio, catálogo, Born to fight): una tras otra, en sombra ---- */
-const VID=window.VIDEOS||{}, VFX=window.VFX||{}, vidOk=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData);
+/* ---- tomas reales de fondo (inicio, catálogo, Born to fight): una tras otra, en sombra ----
+   Son lentas y sin sonido, así que se reproducen aunque el aparato tenga "Reducir movimiento"; solo el ahorro de datos las apaga.
+   Cada toma lleva una imagen fija (poster): el fondo nunca queda vacío mientras carga ni si el sistema bloquea el autoplay. */
+const VID=window.VIDEOS||{}, VFX=window.VFX||{}, vidOk=!(navigator.connection&&navigator.connection.saveData);
 const fxOf=id=>VFX[id]?`grayscale(1) brightness(${VFX[id][0]}) contrast(${VFX[id][1]}) brightness(${VFX[id][2]})`:'';
 const vidCtl=$$('.vid').map(box=>{
   /* 'ID' = 7.5 s · 'ID:44' = se le recorta el 44 % del final · 'ID:0' = el clip completo */
-  const list=(VID[box.dataset.set]||[]).map(s=>{const [id,cut]=String(s).split(':'); return {id,src:`assets/video/c${id}.mp4`,cut:cut==null?null:+cut}});
+  const list=(VID[box.dataset.set]||[]).map(s=>{const [id,cut]=String(s).split(':'); return {id,src:`assets/video/c${id}.mp4`,poster:`assets/video/p${id}.jpg`,cut:cut==null?null:+cut}});
   const els=$$('video',box), slide=box.closest('.slide');
   const solo=list.length===1;           // un solo clip: se repite en bucle, sin cambiar de toma
-  let i=-1,c=0,act=false;
+  let i=-1,c=0,act=false,still=false;
+  /* si el sistema bloquea el autoplay (iPhone en modo de bajo consumo), play() se rechaza: se reintenta dentro del siguiente toque */
+  const play=v=>{ const r=v.play(); if(r&&r.catch)r.catch(()=>{}) };
   const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length; const it=list[i];
-    b.style.filter=fxOf(it.id); b.loop=solo;
-    b.src=it.src; b.currentTime=0; b.play().catch(()=>{}); b.classList.add('on'); a.classList.remove('on');
+    b.style.filter=fxOf(it.id); b.loop=solo; b.poster=it.poster;
+    b.src=it.src; b.currentTime=0; play(b); b.classList.add('on'); a.classList.remove('on');
     setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c };
   /* pasa a la siguiente toma cuando la activa llega a su tiempo: 7.5 s, o lo que quede tras el recorte */
   const tick=v=>{ if(!act||solo||v!==els[c]||i<0)return; const it=list[i], d=v.duration; if(!isFinite(d))return;
     if(v.ended||v.currentTime>=(it.cut==null?Math.min(7.5,d):d*(1-it.cut/100)))next() };
   els.forEach(v=>{v.addEventListener('timeupdate',()=>tick(v));v.addEventListener('ended',()=>tick(v))});
-  const run=on=>{ if(!vidOk||!list.length)return;
-    if(on&&!act){ act=true; if(i<0)next(); else els[c].play().catch(()=>{}) }
+  const run=on=>{ if(!list.length)return;
+    if(!vidOk){ if(on&&!still){ still=true; const b=els[0]; b.poster=list[0].poster; b.style.filter=fxOf(list[0].id); b.classList.add('on') } return }   // ahorro de datos: solo la imagen fija
+    if(on&&!act){ act=true; if(i<0)next(); else play(els[c]) }
     else if(!on&&act){ act=false; els.forEach(v=>v.pause()) } };
-  return {run,slide};
+  const kick=()=>{ if(act&&i>=0&&els[c].paused&&!els[c].ended)play(els[c]) };
+  return {run,kick,slide};
 });
 vidCtl.forEach(v=>v.run(v.slide===slides[0]));
+/* iPhone con modo de bajo consumo: el video solo arranca dentro de un toque. La escena de destino arranca en el mismo gesto
+   (go() y el final del deslizamiento) y, en cada toque o al volver a la página, se reintenta la toma que debería estar corriendo. */
+function wake(i){ vidCtl.forEach(v=>{ if(v.slide===slides[i])v.run(true) }) }
+const kickAll=()=>vidCtl.forEach(v=>v.kick());
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,kickAll,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickAll()}); addEventListener('pageshow',kickAll);
 const welEls=$$('.home__wel');
 function fitHome(){
   welEls.forEach(welEl=>{
