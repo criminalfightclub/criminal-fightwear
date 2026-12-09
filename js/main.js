@@ -98,6 +98,7 @@ $('#tbHome').onclick=e=>{e.preventDefault();go(0)};
 btPrev.onclick=()=>go(active()-1); btNext.onclick=()=>go(active()+1);
 let prevSlide=0;
 function onSlideChange(i){
+  homeVid(i===0);
   /* barra superior: se oculta al bajar, vuelve al subir y siempre está en el inicio */
   $('#tb').classList.toggle('min',i>prevSlide&&i>0); if(i<prevSlide||i===0)$('#tb').classList.remove('min'); prevSlide=i;
   $$('.tinfo.open').forEach(t=>t.classList.remove('open'));
@@ -273,6 +274,21 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* ---- bienvenida: cada línea abarca el ancho de la pantalla ---- */
+/* ---- inicio: tomas reales de fondo, en sombra, una tras otra ---- */
+const HV=['45874','23929','40961','46343','23263','40256','23193'].map(n=>`assets/video/c${n}.mp4`);
+const hvEls=$$('.home__vid video'), hvOk=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData);
+let hvI=-1, hvC=0, hvT=null;
+function hvNext(){
+  const a=hvEls[hvC], b=hvEls[1-hvC]; hvI=(hvI+1)%HV.length;
+  b.src=HV[hvI]; b.currentTime=0; b.play().catch(()=>{});
+  b.classList.add('on'); a.classList.remove('on'); setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); hvC=1-hvC;
+}
+function homeVid(on){
+  if(!hvOk)return;
+  if(on&&!hvT){ if(hvI<0)hvNext(); else hvEls[hvC].play().catch(()=>{}); hvT=setInterval(hvNext,7500) }
+  else if(!on&&hvT){ clearInterval(hvT); hvT=null; hvEls.forEach(v=>v.pause()) }
+}
+homeVid(true);
 const welEl=$('.home__wel'), wLines=$$('.wl',welEl);
 function fitHome(){
   const W=welEl.clientWidth; if(!W)return;
