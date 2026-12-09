@@ -292,13 +292,15 @@ function frame(now){
 const VID=window.VIDEOS||{}, vidOk=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData);
 const vidCtl=$$('.vid').map(box=>{
   const list=(VID[box.dataset.set]||[]).map(n=>`assets/video/c${n}.mp4`), els=$$('video',box), slide=box.closest('.slide');
+  const solo=list.length===1;           // un solo clip: se repite en bucle, sin cambiar de toma
   let i=-1,c=0,t=null;
   const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length;
+    if(solo)b.loop=true;
     b.src=list[i]; b.currentTime=0; b.play().catch(()=>{}); b.classList.add('on'); a.classList.remove('on');
     setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c };
   const run=on=>{ if(!vidOk||!list.length)return;
-    if(on&&!t){ if(i<0)next(); else els[c].play().catch(()=>{}); t=setInterval(next,7500) }
-    else if(!on&&t){ clearInterval(t); t=null; els.forEach(v=>v.pause()) } };
+    if(on&&!t){ if(i<0)next(); else els[c].play().catch(()=>{}); t=solo?true:setInterval(next,7500) }
+    else if(!on&&t){ if(!solo)clearInterval(t); t=null; els.forEach(v=>v.pause()) } };
   return {run,slide};
 });
 vidCtl.forEach(v=>v.run(v.slide===slides[0]));
@@ -310,7 +312,9 @@ function fitHome(){
     l.style.fontSize='100px'; l.style.setProperty('--sy','1');
     const fs=W/t.offsetWidth*100;
     l.style.fontSize=fs.toFixed(1)+'px';
-    l.style.setProperty('--sy',(mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):1.12).toFixed(2));
+    const sy=mob?Math.min(3,Math.max(1.8,innerHeight*.15/(fs*.7))):1.12;
+    l.style.setProperty('--sy',sy.toFixed(2));
+    welEl.parentNode.style.setProperty('--hh',(fs*.8*sy/2).toFixed(1)+'px');   // media altura del titular: el subtítulo va justo debajo
   });
 }
 fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
