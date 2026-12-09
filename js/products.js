@@ -7,6 +7,7 @@ window.SHOP = {
   currency: 'MXN',
   freeShipFrom: 1500,            // monto para envío gratis (barra del carrito). 0 = ocultar barra
   whatsapp: '',                  // 52 + 10 dígitos, ej. '5215512345678'. Vacío = muestra el pedido para copiar
+  instagram: 'criminalfightclub', // ⚠ usuario de Instagram (sin @): confirma que sea el real
   announce: 'Envíos a todo México · Pago seguro',
   trust: [
     ['Envíos a todo México', 'truck'],

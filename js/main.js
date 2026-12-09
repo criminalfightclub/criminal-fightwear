@@ -24,7 +24,8 @@ function addToCart(id,size,qty=1){
 }
 const cartEl=$('#cart'), scrim=$('#scrim'), co=$('#co'), menuPop=$('#menuPop');
 const catOv=$('#catOv');
-const overlay=()=>cartEl.classList.contains('open')||!co.hidden||!menuPop.hidden||!catOv.hidden;
+const infoOv=$('#infoOv');
+const overlay=()=>cartEl.classList.contains('open')||!co.hidden||!menuPop.hidden||!catOv.hidden||!infoOv.hidden;
 function openCart(){closeMenu();cartEl.classList.add('open');cartEl.setAttribute('aria-hidden','false');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'))}
 function closeCart(){cartEl.classList.remove('open');cartEl.setAttribute('aria-hidden','true');scrim.classList.remove('on');setTimeout(()=>{if(!cartEl.classList.contains('open'))scrim.hidden=true},300)}
 function renderCart(){
@@ -123,7 +124,7 @@ addEventListener('wheel',e=>{
   if(horiz)side(e.deltaX>0?1:-1); else go(active()+(e.deltaY>0?1:-1));
 },{passive:false});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeCart();closeCo();closeMenu();closeCat();return}
+  if(e.key==='Escape'){closeCart();closeCo();closeMenu();closeCat();closeInfo();return}
   if(overlay()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowRight'){e.preventDefault();side(1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();side(-1)}
@@ -228,6 +229,41 @@ $('#catOpen').onclick=openCat; $('#catX').onclick=closeCat;
 catList.addEventListener('click',e=>{const b=e.target.closest('.cat-ov__c'); if(!b)return;
   const [,k,cf]=CATS[+b.dataset.g]; closeCat(); cf.set(+b.dataset.i); go(slideIdx(k))});
 
+/* ============ botones del pie: envíos, cambios, tallas, contacto, Instagram ============ */
+const IG_URL='https://www.instagram.com/'+SHOP.instagram+'/';
+$$('[data-ig]').forEach(a=>a.href=IG_URL);
+const INFO={
+  envios:{k:'Entregas',t:'Envíos',wa:'Hola, quiero saber del envío a mi ciudad.',b:()=>[
+    'Enviamos a <b>todo México</b>.',
+    SHOP.freeShipFrom>0?`Envío gratis en pedidos desde <b>${money(SHOP.freeShipFrom)}</b>.`:'',
+    'En tu carrito ves cuánto te falta para el envío gratis.']},
+  cambios:{k:'Postventa',t:'Cambios',wa:'Hola, quiero hacer un cambio de talla.',b:()=>[
+    '¿No te quedó? Hacemos <b>cambio de talla</b>.',
+    'Escríbenos y lo resolvemos.']},
+  tallas:{k:'Guía',t:'Tallas',wa:'Hola, quiero ayuda para elegir mi talla.',b:()=>[
+    '<div class="info-ov__sz"><i>S</i><i>M</i><i>L</i></div>',
+    'Todas las piezas se manejan en <b>S, M y L</b>.',
+    '¿Dudas entre dos tallas? Escríbenos y te ayudamos a elegir.']},
+  contacto:{k:'Escríbenos',t:'Contacto',wa:'Hola, quiero más información de CRIMINAL.',b:()=>[
+    'Pedidos, cambios o dudas de las piezas: te respondemos por mensaje.']},
+};
+function openInfo(key){const d=INFO[key]; if(!d)return; closeCart(); closeMenu();
+  $('#infoK').textContent=d.k; $('#infoT').textContent=d.t;
+  $('#infoB').innerHTML=d.b().filter(Boolean).map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('');
+  const wa=SHOP.whatsapp?`<a class="cbtn cbtn--w" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(d.wa)}" target="_blank" rel="noopener"><span>WhatsApp</span><em>↗</em></a>`:'';
+  $('#infoA').innerHTML=wa+`<a class="cbtn ${wa?'cbtn--o':'cbtn--w'}" href="${IG_URL}" target="_blank" rel="noopener"><span>Instagram</span><em>↗</em></a>`;
+  infoOv.hidden=false; $('#infoX').focus() }
+function closeInfo(){infoOv.hidden=true}
+$$('[data-info]').forEach(b=>b.addEventListener('click',()=>openInfo(b.dataset.info)));
+$('#infoX').onclick=closeInfo; infoOv.addEventListener('click',e=>{if(e.target===infoOv)closeInfo()});
+/* botones con imán: se acercan un poco al puntero (solo con mouse) */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  $$('.mag').forEach(b=>{
+    b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect(); b.classList.add('magx');
+      b.style.setProperty('--mx',((e.clientX-r.left-r.width/2)*.12).toFixed(1)+'px'); b.style.setProperty('--my',((e.clientY-r.top-r.height/2)*.22-2).toFixed(1)+'px')});
+    b.addEventListener('pointerleave',()=>{b.classList.remove('magx');b.style.removeProperty('--mx');b.style.removeProperty('--my')});
+  });
+
 /* ============ pedido / aviso ============ */
 function openCo(){co.hidden=false;requestAnimationFrame(()=>co.classList.add('on'))}
 function closeCo(){co.classList.remove('on');setTimeout(()=>{co.hidden=true},250)}
@@ -289,18 +325,25 @@ function frame(now){
 }
 /* ---- bienvenida: cada línea abarca el ancho de la pantalla ---- */
 /* ---- tomas reales de fondo (inicio, catálogo, Born to fight): una tras otra, en sombra ---- */
-const VID=window.VIDEOS||{}, vidOk=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData);
+const VID=window.VIDEOS||{}, VFX=window.VFX||{}, vidOk=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData);
+const fxOf=id=>VFX[id]?`grayscale(1) brightness(${VFX[id][0]}) contrast(${VFX[id][1]}) brightness(${VFX[id][2]})`:'';
 const vidCtl=$$('.vid').map(box=>{
-  const list=(VID[box.dataset.set]||[]).map(n=>`assets/video/c${n}.mp4`), els=$$('video',box), slide=box.closest('.slide');
+  /* 'ID' = 7.5 s · 'ID:44' = se le recorta el 44 % del final · 'ID:0' = el clip completo */
+  const list=(VID[box.dataset.set]||[]).map(s=>{const [id,cut]=String(s).split(':'); return {id,src:`assets/video/c${id}.mp4`,cut:cut==null?null:+cut}});
+  const els=$$('video',box), slide=box.closest('.slide');
   const solo=list.length===1;           // un solo clip: se repite en bucle, sin cambiar de toma
-  let i=-1,c=0,t=null;
-  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length;
-    if(solo)b.loop=true;
-    b.src=list[i]; b.currentTime=0; b.play().catch(()=>{}); b.classList.add('on'); a.classList.remove('on');
+  let i=-1,c=0,act=false;
+  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length; const it=list[i];
+    b.style.filter=fxOf(it.id); b.loop=solo;
+    b.src=it.src; b.currentTime=0; b.play().catch(()=>{}); b.classList.add('on'); a.classList.remove('on');
     setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c };
+  /* pasa a la siguiente toma cuando la activa llega a su tiempo: 7.5 s, o lo que quede tras el recorte */
+  const tick=v=>{ if(!act||solo||v!==els[c]||i<0)return; const it=list[i], d=v.duration; if(!isFinite(d))return;
+    if(v.ended||v.currentTime>=(it.cut==null?Math.min(7.5,d):d*(1-it.cut/100)))next() };
+  els.forEach(v=>{v.addEventListener('timeupdate',()=>tick(v));v.addEventListener('ended',()=>tick(v))});
   const run=on=>{ if(!vidOk||!list.length)return;
-    if(on&&!t){ if(i<0)next(); else els[c].play().catch(()=>{}); t=solo?true:setInterval(next,7500) }
-    else if(!on&&t){ if(!solo)clearInterval(t); t=null; els.forEach(v=>v.pause()) } };
+    if(on&&!act){ act=true; if(i<0)next(); else els[c].play().catch(()=>{}) }
+    else if(!on&&act){ act=false; els.forEach(v=>v.pause()) } };
   return {run,slide};
 });
 vidCtl.forEach(v=>v.run(v.slide===slides[0]));
