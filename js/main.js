@@ -155,6 +155,7 @@ function endTouch(){
   axis=null; dragging=false; onSheet=false;
 }
 deck.addEventListener('touchend',endTouch); deck.addEventListener('touchcancel',endTouch);
+deck.addEventListener('click',()=>{});   // iOS solo genera clic en un toque a zona vacía si el contenedor tiene un manejador (así el toque cuenta como gesto para el video)
 
 /* ============ COVERFLOW (Tactical y Nueva Sangre) ============ */
 const cfFrames=[];
@@ -314,41 +315,62 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* ---- bienvenida: cada línea abarca el ancho de la pantalla ---- */
-/* ---- tomas reales de fondo (inicio, catálogo, Born to fight): una tras otra, en sombra ----
+/* ---- tomas reales de fondo (inicio, catálogo, Born to fight, club): una tras otra, en sombra ----
    Son lentas y sin sonido, así que se reproducen aunque el aparato tenga "Reducir movimiento"; solo el ahorro de datos las apaga.
-   Cada toma lleva una imagen fija (poster): el fondo nunca queda vacío mientras carga ni si el sistema bloquea el autoplay. */
+   Cada toma lleva una imagen fija (poster): el fondo nunca queda vacío mientras carga ni si el sistema bloquea el autoplay.
+   iPhone: Safari puede rechazar play() (modo de bajo consumo, o el video aún "invisible" al cargar). Por eso play() se reintenta cada
+   segundo y, en cada toque, se "desbloquean" todos los <video> (play+pause dentro del gesto) para que las tomas siguientes arranquen solas.
+   Si pasados 2 s el sistema sigue sin dejarlo, sale el aviso "Toca para activar el video". */
 const VID=window.VIDEOS||{}, VFX=window.VFX||{}, vidOk=!(navigator.connection&&navigator.connection.saveData);
 const fxOf=id=>VFX[id]?`grayscale(1) brightness(${VFX[id][0]}) contrast(${VFX[id][1]}) brightness(${VFX[id][2]})`:'';
+const vlog=window.__vlog=[];                                 // últimos eventos de video (se leen con ?diag=1)
+const note=(...a)=>{ vlog.push([Math.round(performance.now()/100)/10,...a]); if(vlog.length>50)vlog.shift() };
+let locked=false;                                            // el sistema ya rechazó algún play(): hace falta un toque para desbloquear
+const vhint=$('#vhint');
 const vidCtl=$$('.vid').map(box=>{
   /* 'ID' = 7.5 s · 'ID:44' = se le recorta el 44 % del final · 'ID:0' = el clip completo */
   const list=(VID[box.dataset.set]||[]).map(s=>{const [id,cut]=String(s).split(':'); return {id,src:`assets/video/c${id}.mp4`,poster:`assets/video/p${id}.jpg`,cut:cut==null?null:+cut}});
   const els=$$('video',box), slide=box.closest('.slide');
   const solo=list.length===1;           // un solo clip: se repite en bucle, sin cambiar de toma
-  let i=-1,c=0,act=false,still=false;
-  /* si el sistema bloquea el autoplay (iPhone en modo de bajo consumo), play() se rechaza: se reintenta dentro del siguiente toque */
-  const play=v=>{ const r=v.play(); if(r&&r.catch)r.catch(()=>{}) };
-  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length; const it=list[i];
+  let i=-1,c=0,act=false,still=false,since=0,lastNext=0;      // since: desde cuándo el sistema rechaza el play() de la toma activa
+  const play=(v,why)=>{ const r=v.play(); if(r&&r.then)r.then(()=>{ if(act&&v===els[c])since=0; note(why,'ok') },e=>{
+    const n=e&&e.name; note(why,n||'err'); if(n==='NotAllowedError'){ locked=true; if(act&&v===els[c]&&!since)since=performance.now() } }) };
+  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length; const it=list[i]; lastNext=performance.now();
     b.style.filter=fxOf(it.id); b.loop=solo; b.poster=it.poster;
-    b.src=it.src; b.currentTime=0; play(b); b.classList.add('on'); a.classList.remove('on');
-    setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c };
+    b.src=it.src; play(b,'next'); b.classList.add('on'); a.classList.remove('on');
+    setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c; since=0 };
   /* pasa a la siguiente toma cuando la activa llega a su tiempo: 7.5 s, o lo que quede tras el recorte */
   const tick=v=>{ if(!act||solo||v!==els[c]||i<0)return; const it=list[i], d=v.duration; if(!isFinite(d))return;
     if(v.ended||v.currentTime>=(it.cut==null?Math.min(7.5,d):d*(1-it.cut/100)))next() };
-  els.forEach(v=>{v.addEventListener('timeupdate',()=>tick(v));v.addEventListener('ended',()=>tick(v))});
+  els.forEach(v=>{ v.addEventListener('timeupdate',()=>tick(v)); v.addEventListener('ended',()=>tick(v));
+    /* una toma que no se puede leer no deja el fondo congelado: se salta a la siguiente (con un respiro para no entrar en bucle) */
+    v.addEventListener('error',()=>{ note('error',v.error&&v.error.code,(v.currentSrc||'').split('/').pop()); if(act&&!solo&&v===els[c]&&performance.now()-lastNext>2500)next() }) });
   const run=on=>{ if(!list.length)return;
     if(!vidOk){ if(on&&!still){ still=true; const b=els[0]; b.poster=list[0].poster; b.style.filter=fxOf(list[0].id); b.classList.add('on') } return }   // ahorro de datos: solo la imagen fija
-    if(on&&!act){ act=true; if(i<0)next(); else play(els[c]) }
-    else if(!on&&act){ act=false; els.forEach(v=>v.pause()) } };
-  const kick=()=>{ if(act&&i>=0&&els[c].paused&&!els[c].ended)play(els[c]) };
-  return {run,kick,slide};
+    if(on&&!act){ act=true; if(i<0)next(); else play(els[c],'resume') }
+    else if(!on&&act){ act=false; since=0; els.forEach(v=>v.pause()) } };
+  const kick=()=>{ if(act&&i>=0&&els[c].paused&&!els[c].ended)play(els[c],'retry') };
+  /* dentro de un toque: la toma activa arranca de verdad; los demás <video> solo hacen play()+pause() para quedar desbloqueados */
+  const prime=()=>els.forEach(e=>{
+    if(act&&i>=0&&e===els[c]){ if(e.paused)play(e,'toque'); return }
+    if(!e.paused)return; try{ const r=e.play(); if(r&&r.catch)r.catch(()=>{}); e.pause() }catch(_){} });
+  const stuck=()=>act&&!!since&&performance.now()-since>2000;
+  const dbg=()=>({set:box.dataset.set,act,i,c,stuck:since?Math.round(performance.now()-since):0,
+    els:els.map(v=>({src:(v.currentSrc||v.getAttribute('src')||'').split('/').pop(),poster:(v.getAttribute('poster')||'').split('/').pop(),
+      paused:v.paused,rs:v.readyState,ns:v.networkState,t:+v.currentTime.toFixed(1),err:v.error?v.error.code:0,on:v.classList.contains('on')}))});
+  return {run,kick,prime,stuck,dbg,slide};
 });
+window.__vid=vidCtl; window.__vlocked=()=>locked;
 vidCtl.forEach(v=>v.run(v.slide===slides[0]));
-/* iPhone con modo de bajo consumo: el video solo arranca dentro de un toque. La escena de destino arranca en el mismo gesto
-   (go() y el final del deslizamiento) y, en cada toque o al volver a la página, se reintenta la toma que debería estar corriendo. */
+/* La escena de destino arranca en el mismo gesto (go() y el final del deslizamiento). Cada toque (si el sistema ya bloqueó algo) desbloquea
+   todos los <video> y reintenta la toma que debería estar corriendo; sin toque, se reintenta cada segundo (el video puede estar "invisible"
+   solo al cargar) y también al volver a la página. */
 function wake(i){ vidCtl.forEach(v=>{ if(v.slide===slides[i])v.run(true) }) }
 const kickAll=()=>vidCtl.forEach(v=>v.kick());
-['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,kickAll,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickAll()}); addEventListener('pageshow',kickAll);
+const onGesture=()=>{ if(locked)vidCtl.forEach(v=>v.prime()); kickAll() };
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,onGesture,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickAll()}); addEventListener('pageshow',kickAll); addEventListener('load',kickAll);
+setInterval(()=>{ if(document.hidden)return; kickAll(); if(vhint)vhint.classList.toggle('on',vidCtl.some(v=>v.stuck())) },1000);
 const welEls=$$('.home__wel');
 function fitHome(){
   welEls.forEach(welEl=>{

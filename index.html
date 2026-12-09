@@ -21,7 +21,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=301">
+<script>/* ?diag=1 -> panel de diagnóstico de video (js/diag.js); sin ese parámetro no hace nada */
+if(/[?&]diag(=|&|$)/.test(location.search)){window.__errs=[];var __pe=function(m){window.__errs.push(String(m).slice(0,240))};
+addEventListener('error',function(e){__pe((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?'))},true);
+addEventListener('unhandledrejection',function(e){__pe('promesa: '+(e.reason&&(e.reason.message||e.reason)))});
+document.write('<script src="js/diag.js?v=302"><\/script>')}</script>
+<link rel="stylesheet" href="css/style.css?v=302">
 </head>
 <body data-s="0">
 
@@ -196,6 +201,7 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="vhint" id="vhint" aria-hidden="true">Toca para activar el video</div>
 
 <!-- celular en horizontal: la experiencia es vertical -->
 <div class="rot" id="rot" role="note">
@@ -205,9 +211,9 @@
   <small>Criminal se vive en vertical</small>
 </div>
 
-<script src="js/products.js?v=301"></script>
-<script src="js/videos.js?v=301"></script>
-<script src="js/main.js?v=301"></script>
-<script src="js/bucal.js?v=301"></script>
+<script src="js/products.js?v=302"></script>
+<script src="js/videos.js?v=302"></script>
+<script src="js/main.js?v=302"></script>
+<script src="js/bucal.js?v=302"></script>
 </body>
 </html>
