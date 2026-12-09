@@ -64,7 +64,8 @@ function sizeRow(p){
   return row;
 }
 function buyHandler(p,getRow,after){
-  return ()=>{const s=getRow().get(); if(!s)return getRow().warn(); addToCart(p.id,s); toast(`${p.name} · Talla ${s} agregado`); after?after():openCart()};
+  /* en el celular el carrito ocupa toda la pantalla: el aviso de "agregado" solo estorbaría encima */
+  return ()=>{const s=getRow().get(); if(!s)return getRow().warn(); addToCart(p.id,s); if(after||!matchMedia('(max-width:900px)').matches)toast(`${p.name} · Talla ${s} agregado`); after?after():openCart()};
 }
 
 /* ============ motor del recorrido vertical ============ */
@@ -350,5 +351,21 @@ function fitHome(){
   });
 }
 fitHome(); addEventListener('resize',fitHome); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
+
+/* ---- celular en horizontal: la experiencia es vertical, así que se pide girar ----
+   Se mide la orientación física del aparato (no el viewport): al abrir el teclado en vertical el viewport
+   se vuelve "ancho" y no debe confundirse con girar el teléfono. Tabletas y escritorio nunca lo ven. */
+const phoneLand=()=>{
+  if(!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>540)return false;
+  const t=screen.orientation&&screen.orientation.type;
+  if(t)return t.indexOf('landscape')===0;
+  if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;
+  return innerWidth>innerHeight;
+};
+const rotCheck=()=>root.classList.toggle('land',phoneLand());
+addEventListener('resize',rotCheck); addEventListener('orientationchange',rotCheck);
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',rotCheck);
+rotCheck();
+
 renderCart(); measure(); requestAnimationFrame(frame);
 })();
