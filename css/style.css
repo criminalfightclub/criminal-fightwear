@@ -132,6 +132,7 @@ ul,ol{list-style:none}
 .szs.need button{border-color:var(--blood2)}
 @keyframes shake{20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}
 .price{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.cur{font-family:var(--f-mono);font-weight:600;font-style:normal;font-size:max(9px,.4em);line-height:1;letter-spacing:.12em;opacity:.55;white-space:nowrap}
 .pimg{position:relative;display:block;overflow:hidden;aspect-ratio:4/5}
 .pimg img{position:absolute;top:50%;left:50%;height:calc(var(--s) * 100%);width:auto;max-width:none;transform:translate(calc(var(--f) * -1%),-50%);transition:transform .8s var(--ease)}
 .pimg:hover img{transform:translate(calc(var(--b) * -1%),-50%)}
@@ -204,6 +205,7 @@ ul,ol{list-style:none}
 .ti__a .mono{color:var(--c,#e0202f);transition:color .6s}
 .ti__a h3{font:800 clamp(26px,2.9vw,44px)/.95 var(--f-edge);text-transform:uppercase;letter-spacing:-.05em;margin-top:8px}
 .ti__dots{display:flex;align-items:flex-end;gap:12px;padding-bottom:6px}
+@media (min-width:901px) and (max-width:1000px){.ti__dots{gap:9px}}   /* escritorio angosto: que quepan el precio con MXN y el botón de agregar */
 .ti__dots button{position:relative;width:5px;height:20px;background:var(--c);opacity:.38;transition:height .45s var(--ease),opacity .3s,box-shadow .4s}
 .ti__dots button::after{content:"";position:absolute;inset:-8px -5px}
 .ti__dots button:hover{opacity:.85}

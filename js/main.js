@@ -5,6 +5,8 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const pad=n=>String(n).padStart(2,'0');
 const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:SHOP.currency,maximumFractionDigits:0}).format(n).replace(/\s?MXN/,'');
+/* en pantalla cada precio lleva su moneda al lado, chiquita: en Europa "$" se lee como dólares */
+const moneyH=n=>`${money(n)}\u00a0<small class="cur">${SHOP.currency}</small>`;
 const byId=id=>PRODUCTS.find(p=>p.id===id);
 const viewStyle=p=>`--f:${p.view.f};--b:${p.view.b};--s:${p.view.s}`;
 /* VIS = las piezas que se ven; la opción de otra pieza (p.of: Reverse con logo tonal) solo existe para el carrito */
@@ -39,7 +41,7 @@ function renderCart(){
   $('#cartCount').textContent=n?`(${n})`:'';
   const ship=$('#ship');
   if(SHOP.freeShipFrom>0&&n){const left=SHOP.freeShipFrom-sub; ship.hidden=false; ship.classList.toggle('ok',left<=0);
-    ship.innerHTML=(left<=0?'Tienes envío gratis':`Te faltan <b>${money(left)}</b> para envío gratis`)+`<div class="ship__bar"><i style="width:${Math.min(100,sub/SHOP.freeShipFrom*100)}%"></i></div>`;
+    ship.innerHTML=(left<=0?'Tienes envío gratis':`Te faltan <b>${moneyH(left)}</b> para envío gratis`)+`<div class="ship__bar"><i style="width:${Math.min(100,sub/SHOP.freeShipFrom*100)}%"></i></div>`;
   } else ship.hidden=true;
   const list=$('#cartList'), ft=$('#cartFt');
   if(!n){list.innerHTML=`<div class="cart__empty"><img src="assets/logo/claws.png" alt=""><p>Tu carrito está vacío.</p><button class="btn btn--ghost" data-close>Seguir viendo</button></div>`;ft.hidden=true;return}
@@ -47,9 +49,9 @@ function renderCart(){
     <div class="it"><span class="pimg" style="${viewStyle(p)}"><img src="${p.img}" alt=""></span>
       <div><h4>${p.name}</h4><p>${kind(p)} · Talla ${it.size}</p>
         <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Más">+</button></div></div>
-      <div class="it__r"><span class="price">${money(p.price*it.qty)}</span><button class="rm" data-rm="${i}">Quitar</button></div></div>`}).join('');
+      <div class="it__r"><span class="price">${moneyH(p.price*it.qty)}</span><button class="rm" data-rm="${i}">Quitar</button></div></div>`}).join('');
   ft.hidden=false;
-  ft.innerHTML=`<div class="sub"><span>Subtotal</span><span>${money(sub)}</span></div><small>Envío calculado al confirmar el pedido.</small>
+  ft.innerHTML=`<div class="sub"><span>Subtotal</span><span>${moneyH(sub)}</span></div><small>Envío calculado al confirmar el pedido.</small>
     <button class="btn btn--main" id="goCo">Finalizar pedido</button><button class="link" data-close>Seguir comprando</button>`;
 }
 cartEl.addEventListener('click',e=>{
@@ -186,7 +188,7 @@ function coverflow(o){
   function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
   function set(i){
     idx=clamp(i,0,list.length-1); const p=list[idx], c=cur();
-    $('.ti__bt',info).textContent=p.name; $('.ti__bc',info).textContent=c.tag; $('.ti__code',info).textContent=c.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
+    $('.ti__bt',info).textContent=p.name; $('.ti__bc',info).textContent=c.tag; $('.ti__code',info).textContent=c.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).innerHTML=moneyH(p.price); numEl.textContent=pad(idx+1);
     bg.textContent=p.name; bg.style.setProperty('--c',p.color); info.style.setProperty('--c',p.color);
     $$('button',dots).forEach((b,k)=>b.classList.toggle('on',k===idx));
     info.classList.toggle('has-op',!!p.alt);
@@ -253,7 +255,7 @@ catList.innerHTML=`<div class="co-bar" id="coBar">
       <div class="cat-ov__q" role="group" aria-label="Agregar ${p.name} al carrito"><span class="mono">Agregar talla</span>${p.sizes.map(s=>`<button type="button" data-s="${s}" aria-label="Agregar talla ${s}">${s}</button>`).join('')}</div>
       <button type="button" class="cat-ov__plus" aria-label="Elegir talla de ${p.name}" aria-expanded="false">+</button>
     </div>
-    <b>${p.name}</b><i>${p.tag}</i><em>${money(p.price)}</em></article>`).join('')}</div></section>`).join('');
+    <b>${p.name}</b><i>${p.tag}</i><em>${moneyH(p.price)}</em></article>`).join('')}</div></section>`).join('');
 $('#catN').textContent=VIS.length;
 const coBar=$('#coBar'), coLn=$('.co-f__ln',coBar), coN=$('#coN');
 const coCount=bump=>{const n=count(); coN.textContent=n?`(${n})`:''; if(bump){coN.classList.remove('bump'); void coN.offsetWidth; coN.classList.add('bump')}};
@@ -348,7 +350,7 @@ function sendFlow(btnLabelWa,btnLabelCopy,msgFn,doneCopy){
 function openCheckout(){
   if(!cart.length)return toast('Tu carrito está vacío'); closeCart(); const wa=!!SHOP.whatsapp;
   $('#coIn').innerHTML=`<h3>Confirma tu pedido</h3>
-    <div class="co__list">${cart.map(it=>{const p=byId(it.id);return `<div><span>${p.name} · ${it.size} · x${it.qty}</span><span>${money(p.price*it.qty)}</span></div>`}).join('')}<div><span>Total</span><span>${money(subtotal())}</span></div></div>
+    <div class="co__list">${cart.map(it=>{const p=byId(it.id);return `<div><span>${p.name} · ${it.size} · x${it.qty}</span><span>${moneyH(p.price*it.qty)}</span></div>`}).join('')}<div><span>Total</span><span>${moneyH(subtotal())}</span></div></div>
     <label>Tu nombre<input id="coName" autocomplete="name" placeholder="Nombre y apellido"></label>
     <label>Tu pedido<textarea id="coMsg" readonly></textarea></label>
     <button class="btn btn--main" id="coSend">${wa?'Enviar pedido por WhatsApp':'Copiar pedido'}</button>
