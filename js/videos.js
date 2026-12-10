@@ -3,10 +3,10 @@
    'ID:44' → se le recorta el 44 % del final (se muestra solo el 56 % inicial del clip)
    'ID:0'  → el clip completo, hasta su último cuadro */
 window.VIDEOS = {
-  inicio:   ['23193','45874','23929','px4438072','40256'],
+  inicio:   ['23193','45874','px4438072','40256'],
   catalogo: ['40961:60.24','23263:0'],
   born:     ['23929'],
-  club:     ['46343','45874','px5752382','40982'],
+  club:     ['40982','px5752382'],
 };
 
 /* Exposición por clip: [ganancia, contraste, brillo final].
