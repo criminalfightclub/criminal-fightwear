@@ -25,7 +25,8 @@ function addToCart(id,size,qty=1){
 const cartEl=$('#cart'), scrim=$('#scrim'), co=$('#co'), menuPop=$('#menuPop');
 const catOv=$('#catOv');
 const infoOv=$('#infoOv');
-const overlay=()=>cartEl.classList.contains('open')||!co.hidden||!menuPop.hidden||!catOv.hidden||!infoOv.hidden;
+const loading=()=>{const l=document.getElementById('cl'); return !!l&&!l.classList.contains('out')};
+const overlay=()=>loading()||cartEl.classList.contains('open')||!co.hidden||!menuPop.hidden||!catOv.hidden||!infoOv.hidden;
 function openCart(){closeMenu();cartEl.classList.add('open');cartEl.setAttribute('aria-hidden','false');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'))}
 function closeCart(){cartEl.classList.remove('open');cartEl.setAttribute('aria-hidden','true');scrim.classList.remove('on');setTimeout(()=>{if(!cartEl.classList.contains('open'))scrim.hidden=true},300)}
 function renderCart(){
@@ -125,7 +126,8 @@ addEventListener('wheel',e=>{
   if(horiz)side(e.deltaX>0?1:-1); else go(active()+(e.deltaY>0?1:-1));
 },{passive:false});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeCart();closeCo();closeMenu();closeCat();closeInfo();return}
+  if(e.key==='Escape'){ if(ficOpen()){closeFic();return} closeCart();closeCo();closeMenu();closeCat();closeInfo();return}
+  if(ficOpen()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ if(e.key==='ArrowRight'){e.preventDefault();openFic(ficN+1)} else if(e.key==='ArrowLeft'){e.preventDefault();openFic(ficN-1)} return }
   if(overlay()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowRight'){e.preventDefault();side(1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();side(-1)}
@@ -217,19 +219,106 @@ $$('.soon__feat li').forEach(li=>{
   for(let k=0;k<10;k++){const i=document.createElement('i'); i.style.setProperty('--k',k); if(k<lv)i.className='f'+(k===lv-1?' top':''); bar.appendChild(i)}
 });
 
-/* ============ CATÁLOGO · pieza por pieza ============ */
+/* ============ ARCHIVOS DE COMBATE · índice de expedientes + ficha de cada pieza ============ */
 const CATS=[['Tactical Series','s-tac',tac,TAC],['Criminal × Nueva Sangre','s-nsb',nsb,NS],['Workout','s-aft',wk,AF]];
-const catList=$('#catList');
-catList.innerHTML=CATS.map(([t,k,cf,L],g)=>`<section><h3>${t}<small>${L.length} piezas</small></h3><div class="cat-ov__g">${L.map((p,i)=>`
-  <button type="button" class="cat-ov__c" data-g="${g}" data-i="${i}" style="--c:${p.color}">
-    <span class="pimg" style="${viewStyle(p)}"><img src="${p.img}" alt="${p.name}" loading="lazy"></span>
-    <b>${p.name}</b><i>${p.tag}</i><em>${money(p.price)}</em></button>`).join('')}</div></section>`).join('');
+const FICHAS=window.FICHAS||{};
+const ALL=CATS.flatMap(([band,k,cf,L])=>L.map((p,i)=>({p,i,band,k,cf})));            // orden del archivo: 01…17
+const hoy=new Date(), fecha=`${pad(hoy.getDate())}.${pad(hoy.getMonth()+1)}.${hoy.getFullYear()}`;
+const codeOf=(p,i)=>p.col==='tactical'?p.tag:(p.col==='nsb'?'NSB˜':'OVS˜')+pad(i+1);
+/* vistas de cada foto (centro en % del ancho de la imagen): la colab trae frente, perfil y espalda */
+const viewsOf=p=>p.id==='nsb-arctic'?[['Frente',p.view.f],['Perfil',p.view.b]]
+  :p.col==='nsb'?[['Frente',p.view.f],['Perfil',50],['Espalda',p.view.b]]:[['Frente',p.view.f],['Espalda',p.view.b]];
+/* en la ficha la foto va un poco más cerca en las fotos anchas, para que no se asome la otra vista */
+const ficScale=p=>p.col==='after'?1.2:p.id==='nsb-arctic'?1.28:p.view.s;
+/* huella dactilar (decorativa) */
+const FP=(()=>{let s='';const g=[.2,.3,.16,.26,.19,.32,.23,.17,.28,.21,.25];
+  for(let r=1;r<=11;r++){const rx=3.2*r,ry=4.1*r,c=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2),q=g[r-1];
+    s+=`<ellipse cx="40" cy="50" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${(r*7)%23-11} 40 50)" stroke-dasharray="${(c*(1-q)*.6).toFixed(1)} ${(c*q*.5).toFixed(1)} ${(c*(1-q)*.4).toFixed(1)} ${(c*q*.5).toFixed(1)}"/>`}
+  return `<svg class="fic__fps" viewBox="0 0 80 100" aria-hidden="true"><defs><clipPath id="fpc"><ellipse cx="40" cy="50" rx="31" ry="43"/></clipPath></defs><g clip-path="url(#fpc)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${s}</g></svg>`})();
+const catList=$('#catList'), fic=$('#fic');
+catList.innerHTML=`<header class="dx-hd">
+    <p class="mono dx-k"><span>Archivo central</span><span>M3XIC4N Fight Club</span></p>
+    <h2 class="dx-t">Archivos de combate</h2>
+    <p class="mono dx-m"><span><b>${pad(ALL.length)}</b> expedientes abiertos</span><span>${CATS.length} bandas</span><span>Consulta ${fecha}</span></p>
+  </header>`+CATS.map(([band,,,L],g)=>`<section class="dx-sec"><h3><span class="mono dx-b">Banda ${pad(g+1)}</span>${band}<small>${L.length} expedientes</small></h3><div class="cat-ov__g">${L.map((p,i)=>{const n=ALL.findIndex(a=>a.p===p);return `
+  <button type="button" class="cat-ov__c dx-c" data-n="${n}" style="--c:${p.color};--k:${Math.min(n,14)}">
+    <span class="mono dx-top"><span>N.º ${pad(n+1)}</span><span>${codeOf(p,i)}</span></span>
+    <span class="pimg dx-mug" style="${viewStyle(p)}"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="dx-hc" aria-hidden="true">${[200,190,180,170,160].map(h=>`<i>${h}</i>`).join('')}</span><span class="dx-stamp" aria-hidden="true">Se busca</span></span>
+    <b>${p.name}</b><em>${money(p.price)}</em><i>${p.sub}</i><span class="mono dx-go">Ver ficha <span aria-hidden="true">→</span></span></button>`}).join('')}</div></section>`).join('');
 $('#catN').textContent=PRODUCTS.length;
-function openCat(){closeMenu();catOv.hidden=false;catOv.scrollTop=0}
-function closeCat(){catOv.hidden=true}
+
+let ficN=-1, ficV=0, ficRow=null, listY=0;
+const ficOpen=()=>!catOv.hidden&&!fic.hidden;
+function ficView(v,flash=true){
+  const vs=viewsOf(ALL[ficN].p); ficV=(v+vs.length)%vs.length;
+  $('.fic__ph img',fic).style.setProperty('--x',vs[ficV][1]);
+  $$('.fic__views button',fic).forEach((b,k)=>b.setAttribute('aria-pressed',k===ficV));
+  if(flash){const f=$('.fic__flash',fic); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')}
+}
+function openFic(n){
+  if(fic.hidden)listY=catOv.scrollTop;
+  ficN=(n+ALL.length)%ALL.length;
+  const {p,i,band}=ALL[ficN], f=FICHAS[p.id]||{}, vs=viewsOf(p), code=codeOf(p,i);
+  const rows=[['Nombre',p.sub],['Alias',`«${p.name}»`],['Expediente',code,'fic__code'],['Banda',band]];
+  if(f.delito)rows.push(['Delito',f.delito]);
+  rows.push(['Señas particulares',`<ul>${p.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`]);
+  fic.style.setProperty('--c',p.color);
+  fic.innerHTML=`
+  <nav class="fic__nav" aria-label="Expedientes">
+    <button type="button" class="mono fic__back"><span aria-hidden="true">←</span> Archivos</button>
+    <span class="mono fic__pos"><span class="fic__pw">Expediente </span><b>${pad(ficN+1)}</b> / ${pad(ALL.length)}</span>
+    <span class="fic__arr"><button type="button" class="fic__prev" aria-label="Expediente anterior">‹</button><button type="button" class="fic__next" aria-label="Expediente siguiente">›</button></span>
+  </nav>
+  <div class="fic__grid">
+    <div class="fic__l">
+      <figure class="fic__mug">
+        <div class="fic__ph"><img src="${p.img}" alt="${p.name} · ${p.sub}" style="--s:${ficScale(p)};--x:${vs[0][1]}"></div>
+        <div class="fic__hc" aria-hidden="true">${[200,195,190,185,180,175,170,165,160,155,150].map(h=>h%10?'<i></i>':`<i class="b" data-h="${h}"></i>`).join('')}</div>
+        <i class="fic__flash" aria-hidden="true"></i>
+        <span class="fic__stamp" aria-hidden="true">Se busca</span>
+        <figcaption class="fic__plate"><small>M3XIC4N Fight Club</small><b>${code}</b><small>${fecha}</small></figcaption>
+      </figure>
+      <div class="fic__views" role="group" aria-label="Vista de la prenda">${vs.map(([t],k)=>`<button type="button" class="mono" data-v="${k}" aria-pressed="${k===0}">${t}</button>`).join('')}</div>
+    </div>
+    <div class="fic__file">
+      <p class="mono fic__k"><span>Ficha de ingreso</span><span>Confidencial</span></p>
+      <h2 class="fic__n">${p.name}</h2>
+      <dl class="fic__dl">${rows.map(([t,v,c],r)=>`<div style="--r:${r}"><dt>${t}</dt><dd${c?` class="${c}"`:''}>${v}</dd></div>`).join('')}</dl>
+      <div class="fic__buy">
+        <p class="fic__rw"><span class="mono">Recompensa</span><b>${money(p.price)}</b></p>
+        <div class="fic__sz"></div>
+        <button type="button" class="ti__add fic__add">Agregar al carrito <i aria-hidden="true">→</i></button>
+        <button type="button" class="mono fic__col">Verla en su colección <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="fic__ft"><span class="fic__fp">${FP}<small class="mono">Huella<br>índice derecho</small></span><span class="mono fic__sig">Archivo central<br>M3XIC4N Fight Club</span></div>
+    </div>
+  </div>`;
+  ficRow=sizeRow(p); $('.fic__sz',fic).append(ficRow);
+  catOv.classList.add('is-fic'); fic.hidden=false; catOv.scrollTop=0;
+  fic.classList.remove('in'); void fic.offsetWidth; fic.classList.add('in');
+  ficView(0);
+}
+function closeFic(){ if(fic.hidden)return; fic.hidden=true; fic.replaceChildren(); catOv.classList.remove('is-fic'); catOv.scrollTop=listY }
+function openCat(){closeMenu(); fic.hidden=true; fic.replaceChildren(); catOv.classList.remove('is-fic'); catOv.hidden=false; catOv.scrollTop=0;
+  catOv.classList.remove('in'); void catOv.offsetWidth; catOv.classList.add('in')}
+function closeCat(){catOv.hidden=true; closeFic()}
 $('#catOpen').onclick=openCat; $('#catX').onclick=closeCat;
-catList.addEventListener('click',e=>{const b=e.target.closest('.cat-ov__c'); if(!b)return;
-  const [,k,cf]=CATS[+b.dataset.g]; closeCat(); cf.set(+b.dataset.i); go(slideIdx(k))});
+catList.addEventListener('click',e=>{const b=e.target.closest('.dx-c'); if(b)openFic(+b.dataset.n)});
+fic.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('.fic__back'))return closeFic();
+  if(t.closest('.fic__prev'))return openFic(ficN-1);
+  if(t.closest('.fic__next'))return openFic(ficN+1);
+  const v=t.closest('[data-v]'); if(v)return ficView(+v.dataset.v);
+  if(t.closest('.fic__add')){ const p=ALL[ficN].p, s=ficRow.get(); if(!s)return ficRow.warn();
+    addToCart(p.id,s); closeCat(); if(!matchMedia('(max-width:900px)').matches)toast(`${p.name} · Talla ${s} agregado`); openCart(); return }
+  if(t.closest('.fic__col')){ const {k,cf,i}=ALL[ficN]; closeCat(); cf.set(i); go(slideIdx(k)) }
+});
+/* en el teléfono: deslizar sobre la foto cambia de vista (frente, perfil, espalda) */
+let fsx=0,fsy=0,fsOn=false;
+fic.addEventListener('touchstart',e=>{fsOn=!!e.target.closest('.fic__mug'); if(fsOn){const t=e.touches[0];fsx=t.clientX;fsy=t.clientY}},{passive:true});
+fic.addEventListener('touchend',e=>{ if(!fsOn)return; fsOn=false; const t=e.changedTouches[0], dx=t.clientX-fsx, dy=t.clientY-fsy;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)ficView(ficV+(dx<0?1:-1)) },{passive:true});
 
 /* ============ botones del pie: envíos, cambios, tallas, contacto, Instagram ============ */
 const IG_URL='https://www.instagram.com/'+SHOP.instagram+'/';
@@ -327,15 +416,22 @@ const vlog=window.__vlog=[];                                 // últimos eventos
 const note=(...a)=>{ vlog.push([Math.round(performance.now()/100)/10,...a]); if(vlog.length>50)vlog.shift() };
 let locked=false;                                            // el sistema ya rechazó algún play(): hace falta un toque para desbloquear
 const vhint=$('#vhint');
+/* cada visita arranca la secuencia en otra toma (sigue el mismo orden, solo cambia el punto de partida),
+   así se ven todas y no se repite siempre la misma; el catálogo empieza siempre igual */
+const VFIX={catalogo:1};
+function startAt(set,n){ if(n<2||VFIX[set])return 0;
+  try{ const k='crimV_'+set, prev=parseInt(localStorage.getItem(k),10), j=isNaN(prev)?Math.floor(Math.random()*n):(prev+1)%n; localStorage.setItem(k,String(j)); return j }
+  catch(_){ return Math.floor(Math.random()*n) } }
 const vidCtl=$$('.vid').map(box=>{
   /* 'ID' = 7.5 s · 'ID:44' = se le recorta el 44 % del final · 'ID:0' = el clip completo */
   const list=(VID[box.dataset.set]||[]).map(s=>{const [id,cut]=String(s).split(':'); return {id,src:`assets/video/c${id}.mp4`,poster:`assets/video/p${id}.jpg`,cut:cut==null?null:+cut}});
   const els=$$('video',box), slide=box.closest('.slide');
   const solo=list.length===1;           // un solo clip: se repite en bucle, sin cambiar de toma
   let i=-1,c=0,act=false,still=false,since=0,lastNext=0;      // since: desde cuándo el sistema rechaza el play() de la toma activa
+  const i0=startAt(box.dataset.set,list.length);                // toma con la que arranca esta visita (rota de una visita a otra)
   const play=(v,why)=>{ const r=v.play(); if(r&&r.then)r.then(()=>{ if(act&&v===els[c])since=0; note(why,'ok') },e=>{
     const n=e&&e.name; note(why,n||'err'); if(n==='NotAllowedError'){ locked=true; if(act&&v===els[c]&&!since)since=performance.now() } }) };
-  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=(i+1)%list.length; const it=list[i]; lastNext=performance.now();
+  const next=()=>{ if(!list.length)return; const a=els[c], b=els[1-c]; i=i<0?i0:(i+1)%list.length; const it=list[i]; lastNext=performance.now();
     b.style.filter=fxOf(it.id); b.loop=solo; b.poster=it.poster;
     b.src=it.src; play(b,'next'); b.classList.add('on'); a.classList.remove('on');
     setTimeout(()=>{if(!a.classList.contains('on'))a.pause()},1600); c=1-c; since=0 };
@@ -346,7 +442,7 @@ const vidCtl=$$('.vid').map(box=>{
     /* una toma que no se puede leer no deja el fondo congelado: se salta a la siguiente (con un respiro para no entrar en bucle) */
     v.addEventListener('error',()=>{ note('error',v.error&&v.error.code,(v.currentSrc||'').split('/').pop()); if(act&&!solo&&v===els[c]&&performance.now()-lastNext>2500)next() }) });
   const run=on=>{ if(!list.length)return;
-    if(!vidOk){ if(on&&!still){ still=true; const b=els[0]; b.poster=list[0].poster; b.style.filter=fxOf(list[0].id); b.classList.add('on') } return }   // ahorro de datos: solo la imagen fija
+    if(!vidOk){ if(on&&!still){ still=true; const b=els[0], it=list[i0]; b.poster=it.poster; b.style.filter=fxOf(it.id); b.classList.add('on') } return }   // ahorro de datos: solo la imagen fija
     if(on&&!act){ act=true; if(i<0)next(); else play(els[c],'resume') }
     else if(!on&&act){ act=false; since=0; els.forEach(v=>v.pause()) } };
   const kick=()=>{ if(act&&i>=0&&els[c].paused&&!els[c].ended)play(els[c],'retry') };
@@ -358,7 +454,8 @@ const vidCtl=$$('.vid').map(box=>{
   const dbg=()=>({set:box.dataset.set,act,i,c,stuck:since?Math.round(performance.now()-since):0,
     els:els.map(v=>({src:(v.currentSrc||v.getAttribute('src')||'').split('/').pop(),poster:(v.getAttribute('poster')||'').split('/').pop(),
       paused:v.paused,rs:v.readyState,ns:v.networkState,t:+v.currentTime.toFixed(1),err:v.error?v.error.code:0,on:v.classList.contains('on')}))});
-  return {run,kick,prime,stuck,dbg,slide};
+  const playing=()=>act&&i>=0&&!els[c].paused, ready=()=>act&&i>=0&&els[c].readyState>=2;
+  return {run,kick,prime,stuck,dbg,slide,playing,ready,first:list.length?list[i0].poster:null};
 });
 window.__vid=vidCtl; window.__vlocked=()=>locked;
 vidCtl.forEach(v=>v.run(v.slide===slides[0]));
@@ -402,4 +499,17 @@ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.ad
 rotCheck();
 
 renderCart(); measure(); requestAnimationFrame(frame);
+
+/* ---- pantalla de carga: no se quita hasta que baja lo importante (con tope de 8 s) ---- */
+window.__vneedTap=()=>locked&&!vidCtl.some(v=>v.playing());
+if(window.clHold){
+  const hold=window.clHold, img=src=>new Promise(r=>{const im=new Image(); im.onload=im.onerror=r; im.src=src});
+  if(document.fonts&&document.fonts.load)['800 40px Archivo','800 40px Inter','600 12px Inter','500 14px Inter'].forEach(f=>hold(document.fonts.load(f)));
+  hold(new Promise(r=>{ if(document.readyState==='complete')r(); else addEventListener('load',r,{once:true}) }));
+  [...new Set(PRODUCTS.map(p=>p.img))].forEach(s=>hold(img(s)));          // fotos de todas las prendas
+  vidCtl.forEach(v=>{ if(v.first)hold(img(v.first)) });                     // primer cuadro de cada fondo
+  const home=vidCtl.find(v=>v.slide===slides[0]);                           // la toma del inicio lista para verse
+  if(home&&vidOk)hold(new Promise(r=>{ const t=performance.now(); (function chk(){ const dt=performance.now()-t;
+    if(home.ready()||(locked&&dt>1500)||dt>4500)return r(); setTimeout(chk,150) })() }));
+}
 })();

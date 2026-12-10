@@ -4,7 +4,7 @@
    'ID:0'  → el clip completo, hasta su último cuadro */
 window.VIDEOS = {
   inicio:   ['23193','45874','23929','px4438072','40256'],
-  catalogo: ['40961:44','23263:0'],
+  catalogo: ['40961:60.24','23263:0'],
   born:     ['23929'],
   club:     ['46343','45874','px5752382','40982'],
 };

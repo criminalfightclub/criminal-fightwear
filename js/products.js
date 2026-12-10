@@ -68,3 +68,25 @@ window.SECTIONS = [
       { id:'after-p', col:'after', kicker:'Oversize', title:'Playeras', line:'Textura rota. Una sola marca.', accent:'#e8e6e1', on:'#000', solo:true },
     ]},
 ];
+
+/* Ficha de cada pieza en «Archivos de combate» (estilo expediente).
+   delito = texto de juego que aparece en la ficha; cámbialo libremente. */
+window.FICHAS = {
+  'tac-bloodline': {delito:'Traer la pelea en la sangre'},
+  'tac-eclipse':   {delito:'Apagarle la luz al rival'},
+  'tac-ghost':     {delito:'Escapar de la guardia sin dejar rastro'},
+  'tac-recon':     {delito:'Espionaje en la esquina contraria'},
+  'tac-predator':  {delito:'Acecho con premeditación, alevosía y ventaja'},
+  'tac-storm':     {delito:'Lluvia de golpes sin previo aviso'},
+  'tac-midnight':  {delito:'Operaciones encubiertas después de medianoche'},
+  'tac-arctic':    {delito:'Dejar helado al rival en el primer cruce'},
+  'nsb-tinto':     {delito:'Asociación delictuosa con Nueva Sangre'},
+  'nsb-iolite':    {delito:'Portación de parche NSB en la manga'},
+  'nsb-porcelain': {delito:'Aparentar fragilidad en zona de combate'},
+  'nsb-santstone': {delito:'Desgastar al rival round tras round'},
+  'nsb-arctic':    {delito:'Reincidencia a sangre fría'},
+  'pe-noche':      {delito:'Entrenar fuera del horario permitido'},
+  'pe-sombra':     {delito:'Seguir al rival como su sombra'},
+  'pe-hueso':      {delito:'Entrenar hasta los huesos'},
+  'pe-fantasma':   {delito:'Aparecerse en el gym a las 5 a. m.'},
+};
