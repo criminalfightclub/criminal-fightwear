@@ -448,7 +448,7 @@ const vidCtl=$$('.vid').map(box=>{
   const kick=()=>{ if(act&&i>=0&&els[c].paused&&!els[c].ended)play(els[c],'retry') };
   /* dentro de un toque: la toma activa arranca de verdad; los demás <video> solo hacen play()+pause() para quedar desbloqueados */
   const prime=()=>els.forEach(e=>{
-    if(act&&i>=0&&e===els[c]){ if(e.paused)play(e,'toque'); return }
+    if(act&&i>=0&&e===els[c]){ since=0; if(e.paused)play(e,'toque'); return }
     if(!e.paused)return; try{ const r=e.play(); if(r&&r.catch)r.catch(()=>{}); e.pause() }catch(_){} });
   const stuck=()=>act&&!!since&&performance.now()-since>2000;
   const dbg=()=>({set:box.dataset.set,act,i,c,stuck:since?Math.round(performance.now()-since):0,
@@ -464,7 +464,7 @@ vidCtl.forEach(v=>v.run(v.slide===slides[0]));
    solo al cargar) y también al volver a la página. */
 function wake(i){ vidCtl.forEach(v=>{ if(v.slide===slides[i])v.run(true) }) }
 const kickAll=()=>vidCtl.forEach(v=>v.kick());
-const onGesture=()=>{ if(locked)vidCtl.forEach(v=>v.prime()); kickAll() };
+const onGesture=()=>{ if(locked){ vidCtl.forEach(v=>v.prime()); if(vhint)vhint.classList.remove('on') } kickAll() };   // tras un toque el aviso se va y vuelve a contar desde cero
 ['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,onGesture,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickAll()}); addEventListener('pageshow',kickAll); addEventListener('load',kickAll);
 setInterval(()=>{ if(document.hidden)return; kickAll(); if(vhint)vhint.classList.toggle('on',vidCtl.some(v=>v.stuck())) },1000);
