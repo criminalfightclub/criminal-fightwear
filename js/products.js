@@ -69,24 +69,24 @@ window.SECTIONS = [
     ]},
 ];
 
-/* Ficha de cada pieza en «Archivos de combate» (estilo expediente).
-   delito = texto de juego que aparece en la ficha; cámbialo libremente. */
+/* Ficha de cada pieza en «Archivos de combate» (estilo expediente, sin decirlo directo).
+   perfil = una línea sobre el carácter de la prenda; cámbiala libremente. */
 window.FICHAS = {
-  'tac-bloodline': {delito:'Traer la pelea en la sangre'},
-  'tac-eclipse':   {delito:'Apagarle la luz al rival'},
-  'tac-ghost':     {delito:'Escapar de la guardia sin dejar rastro'},
-  'tac-recon':     {delito:'Espionaje en la esquina contraria'},
-  'tac-predator':  {delito:'Acecho con premeditación, alevosía y ventaja'},
-  'tac-storm':     {delito:'Lluvia de golpes sin previo aviso'},
-  'tac-midnight':  {delito:'Operaciones encubiertas después de medianoche'},
-  'tac-arctic':    {delito:'Dejar helado al rival en el primer cruce'},
-  'nsb-tinto':     {delito:'Asociación delictuosa con Nueva Sangre'},
-  'nsb-iolite':    {delito:'Portación de parche NSB en la manga'},
-  'nsb-porcelain': {delito:'Aparentar fragilidad en zona de combate'},
-  'nsb-santstone': {delito:'Desgastar al rival round tras round'},
-  'nsb-arctic':    {delito:'Reincidencia a sangre fría'},
-  'pe-noche':      {delito:'Entrenar fuera del horario permitido'},
-  'pe-sombra':     {delito:'Seguir al rival como su sombra'},
-  'pe-hueso':      {delito:'Entrenar hasta los huesos'},
-  'pe-fantasma':   {delito:'Aparecerse en el gym a las 5 a. m.'},
+  'tac-bloodline': {perfil:'Trae la pelea en la sangre.'},
+  'tac-eclipse':   {perfil:'Le apaga la luz al rival.'},
+  'tac-ghost':     {perfil:'Sale de la guardia sin dejar rastro.'},
+  'tac-recon':     {perfil:'Estudia la esquina contraria antes de entrar.'},
+  'tac-predator':  {perfil:'Acecha, espera y no falla.'},
+  'tac-storm':     {perfil:'Llega sin previo aviso.'},
+  'tac-midnight':  {perfil:'Entrena cuando nadie está mirando.'},
+  'tac-arctic':    {perfil:'Sangre fría desde el primer cruce.'},
+  'nsb-tinto':     {perfil:'Nueva Sangre en la manga, Criminal en el pecho.'},
+  'nsb-iolite':    {perfil:'Lleva el parche NSB a donde va.'},
+  'nsb-porcelain': {perfil:'Parece frágil. No lo es.'},
+  'nsb-santstone': {perfil:'Desgasta al rival round tras round.'},
+  'nsb-arctic':    {perfil:'Vuelve, más frío que antes.'},
+  'pe-noche':      {perfil:'Entrena fuera de horario.'},
+  'pe-sombra':     {perfil:'Sigue al rival como su sombra.'},
+  'pe-hueso':      {perfil:'Entrena hasta los huesos.'},
+  'pe-fantasma':   {perfil:'Llega a las 5 a. m. y no deja huella.'},
 };

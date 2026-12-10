@@ -239,11 +239,11 @@ const catList=$('#catList'), fic=$('#fic');
 catList.innerHTML=`<header class="dx-hd">
     <p class="mono dx-k"><span>Archivo central</span><span>M3XIC4N Fight Club</span></p>
     <h2 class="dx-t">Archivos de combate</h2>
-    <p class="mono dx-m"><span><b>${pad(ALL.length)}</b> expedientes abiertos</span><span>${CATS.length} bandas</span><span>Consulta ${fecha}</span></p>
-  </header>`+CATS.map(([band,,,L],g)=>`<section class="dx-sec"><h3><span class="mono dx-b">Banda ${pad(g+1)}</span>${band}<small>${L.length} expedientes</small></h3><div class="cat-ov__g">${L.map((p,i)=>{const n=ALL.findIndex(a=>a.p===p);return `
+    <p class="mono dx-m"><span><b>${pad(ALL.length)}</b> expedientes</span><span>${CATS.length} series</span><span>Consulta ${fecha}</span></p>
+  </header>`+CATS.map(([band,,,L],g)=>`<section class="dx-sec"><h3><span class="mono dx-b">Archivo ${pad(g+1)}</span>${band}<small>${L.length} expedientes</small></h3><div class="cat-ov__g">${L.map((p,i)=>{const n=ALL.findIndex(a=>a.p===p);return `
   <button type="button" class="cat-ov__c dx-c" data-n="${n}" style="--c:${p.color};--k:${Math.min(n,14)}">
     <span class="mono dx-top"><span>N.º ${pad(n+1)}</span><span>${codeOf(p,i)}</span></span>
-    <span class="pimg dx-mug" style="${viewStyle(p)}"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="dx-hc" aria-hidden="true">${[200,190,180,170,160].map(h=>`<i>${h}</i>`).join('')}</span><span class="dx-stamp" aria-hidden="true">Se busca</span></span>
+    <span class="pimg dx-mug" style="${viewStyle(p)}"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="dx-hc" aria-hidden="true">${[200,190,180,170,160].map(h=>`<i>${h}</i>`).join('')}</span></span>
     <b>${p.name}</b><em>${money(p.price)}</em><i>${p.sub}</i><span class="mono dx-go">Ver ficha <span aria-hidden="true">→</span></span></button>`}).join('')}</div></section>`).join('');
 $('#catN').textContent=PRODUCTS.length;
 
@@ -259,8 +259,8 @@ function openFic(n){
   if(fic.hidden)listY=catOv.scrollTop;
   ficN=(n+ALL.length)%ALL.length;
   const {p,i,band}=ALL[ficN], f=FICHAS[p.id]||{}, vs=viewsOf(p), code=codeOf(p,i);
-  const rows=[['Nombre',p.sub],['Alias',`«${p.name}»`],['Expediente',code,'fic__code'],['Banda',band]];
-  if(f.delito)rows.push(['Delito',f.delito]);
+  const rows=[['Nombre',p.sub],['Alias',`«${p.name}»`],['Expediente',code,'fic__code'],['Serie',band]];
+  if(f.perfil)rows.push(['Perfil',f.perfil]);
   rows.push(['Señas particulares',`<ul>${p.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`]);
   fic.style.setProperty('--c',p.color);
   fic.innerHTML=`
@@ -275,17 +275,16 @@ function openFic(n){
         <div class="fic__ph"><img src="${p.img}" alt="${p.name} · ${p.sub}" style="--s:${ficScale(p)};--x:${vs[0][1]}"></div>
         <div class="fic__hc" aria-hidden="true">${[200,195,190,185,180,175,170,165,160,155,150].map(h=>h%10?'<i></i>':`<i class="b" data-h="${h}"></i>`).join('')}</div>
         <i class="fic__flash" aria-hidden="true"></i>
-        <span class="fic__stamp" aria-hidden="true">Se busca</span>
         <figcaption class="fic__plate"><small>M3XIC4N Fight Club</small><b>${code}</b><small>${fecha}</small></figcaption>
       </figure>
       <div class="fic__views" role="group" aria-label="Vista de la prenda">${vs.map(([t],k)=>`<button type="button" class="mono" data-v="${k}" aria-pressed="${k===0}">${t}</button>`).join('')}</div>
     </div>
     <div class="fic__file">
-      <p class="mono fic__k"><span>Ficha de ingreso</span><span>Confidencial</span></p>
+      <p class="mono fic__k"><span>Archivos de combate</span><span>Confidencial</span></p>
       <h2 class="fic__n">${p.name}</h2>
       <dl class="fic__dl">${rows.map(([t,v,c],r)=>`<div style="--r:${r}"><dt>${t}</dt><dd${c?` class="${c}"`:''}>${v}</dd></div>`).join('')}</dl>
       <div class="fic__buy">
-        <p class="fic__rw"><span class="mono">Recompensa</span><b>${money(p.price)}</b></p>
+        <p class="fic__rw"><span class="mono">Valor</span><b>${money(p.price)}</b></p>
         <div class="fic__sz"></div>
         <button type="button" class="ti__add fic__add">Agregar al carrito <i aria-hidden="true">→</i></button>
         <button type="button" class="mono fic__col">Verla en su colección <span aria-hidden="true">→</span></button>
