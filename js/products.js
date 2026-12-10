@@ -23,7 +23,7 @@ const P_RASH = 799, P_NSB = 799, P_TEE = 899;       // precios en MXN
 
 /* view: f = centro (en % del ancho de la imagen) de la vista frontal, b = de la vista trasera, s = escala */
 const RV  = {f:25.5, b:76, s:1.04};         // rashguard frente/espalda
-const NV3 = {f:19.5, b:81, s:1.04};         // colab: frente/lado/espalda
+const NV3 = {f:19.8, b:79.8, s:1.03};       // colab: frente/lado/espalda (imágenes de assets/nsb3)
 const TV  = {f:26, b:73, s:1.0};            // playeras
 
 window.PRODUCTS = [
@@ -36,14 +36,14 @@ window.PRODUCTS = [
     img:`assets/tac/${k}.webp`, view:RV, color:c, sizes:RASH,
     bullets:['Camuflaje digital '+n,'Corte raglán manga larga','Frente CRIMINAL · espalda con texto vertical'],
   })),
-  /* ---- Criminal × Nueva Sangre ---- */
+  /* ---- Criminal × Nueva Sangre (renovada el 10 dic 2026: vetas tipo mármol) ---- */
   ...[
-    ['tinto','Tinto','#f0658a',NV3],['iolite','Iolite','#a187ff',NV3],['porcelain','Porcelain','#5fc9ff',NV3],
-    ['santstone','Sandstone','#dcbd8c',NV3],['arctic','Arctic NSB','#3a74ff',{f:33,b:79,s:1.0}],
-  ].map(([k,n,c,v])=>({
-    id:'nsb-'+k, col:'nsb', name:n, sub:'Rashguard · Colab NSB', tag:'× NSB', price:P_NSB,
-    img:`assets/nsb2/${k}.webp`, view:v, color:c, sizes:RASH,
-    bullets:['Colaboración con Nueva Sangre','Parche NSB en la manga','Camuflaje digital '+n],
+    ['arctic','Arctic','#d9d9db','blanco'],['cobalt','Cobalt','#3f66e0','azul cobalto'],['sandstone','Sandstone','#cba47a','arena'],
+    ['sangre','Sangre','#dc2f45','rojo'],['vesper','Vesper','#9b5de5','violeta'],
+  ].map(([k,n,c,t])=>({
+    id:'nsb-'+k, col:'nsb', name:n, sub:'Rashguard Nueva Sangre · Colab NSB', tag:'× NSB', price:P_NSB,
+    img:`assets/nsb3/${k}.webp`, view:NV3, color:c, sizes:RASH,
+    bullets:['Colaboración con Nueva Sangre','Vetas tipo mármol en '+t,'NSB en la manga · NUEVA SANGRE en la espalda'],
   })),
   /* ---- Post-entrenamiento ---- */
   ...[
@@ -61,7 +61,7 @@ window.SECTIONS = [
   { id:'combat', name:'Combat', tag:'Combate', line:'Equipo para entrar a la jaula.',
     parts:[
       { id:'tactical', col:'tactical', kicker:'01 · CMLV1', title:'Tactical Series', line:'Ocho camuflajes. Una sola misión.', accent:'#e0202f', on:'#fff' },
-      { id:'nsb', col:'nsb', kicker:'02 · Colaboración', title:'Criminal × Nueva Sangre', line:'Cinco sangres. Parche NSB en la manga.', accent:'#a187ff', on:'#0b0620' },
+      { id:'nsb', col:'nsb', kicker:'02 · Colaboración', title:'Criminal × Nueva Sangre', line:'Cinco sangres. NSB en la manga.', accent:'#9b5de5', on:'#0b0620' },
     ]},
   { id:'after', thumb:'pe-hueso', name:'After', tag:'Trabajo ligero', line:'Después del combate. Para el día a día.',
     parts:[
