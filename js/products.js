@@ -45,15 +45,24 @@ window.PRODUCTS = [
     img:`assets/nsb3/${k}.webp`, view:NV3, color:c, sizes:RASH,
     bullets:['Colaboración con Nueva Sangre','Vetas tipo mármol en '+t,'NSB en la manga · NUEVA SANGRE en la espalda'],
   })),
-  /* ---- Post-entrenamiento ---- */
+  /* ---- Post-entrenamiento (Workout) ----
+     Reverse (10 dic 2026): en el carrusel solo van la negra y la blanca. Su versión con logo tonal no ocupa
+     lugar propio: se elige en el panel de compra («Logo») y cambia la foto. Esa versión lleva `of` = su pieza. */
   ...[
     ['noche','Noche','#9a9aa2','Negra'],['sombra','Sombra','#74747d','Negra tonal'],
+    ['reverse-negra','Reverse','#c41a20','Negra','Blanco'],['reverse-blanca','Reverse','#c41a20','Blanca','Negro'],
     ['hueso','Hueso','#e8e6e1','Blanca'],['fantasma','Fantasma','#cfcfd3','Blanca tonal'],
-  ].map(([k,n,c,d])=>({
-    id:'pe-'+k, col:'after', name:n, sub:'Oversize · '+d, tag:'OVERSIZE', price:P_TEE,
-    img:`assets/post/${k}.jpg`, view:TV, color:c, sizes:TEE,
-    bullets:['Corte oversize','Textura destruida en toda la prenda','Isologo al frente · CRIMINAL en la espalda'],
-  })),
+  ].flatMap(([k,n,c,d,logo])=>{
+    const p={id:'pe-'+k, col:'after', name:n, sub:'Oversize · '+d, tag:'OVERSIZE', price:P_TEE,
+      img:`assets/post/${k}.jpg`, view:TV, color:c, sizes:TEE,
+      bullets:['Corte oversize','Textura destruida en toda la prenda','Isologo al frente · CRIMINAL en la espalda']};
+    if(!logo) return [p];
+    Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:logo,
+      bullets:['Corte oversize · textura destruida','Carta REVERSE en la espalda','Logo '+logo.toLowerCase()+' o tonal']});
+    const t={...p, id:p.id+'-tonal', of:p.id, sub:p.sub+' tonal', tag:p.tag+' TONAL', opt:'Tonal', img:`assets/post/${k}-tonal.jpg`};
+    p.alt=[t.id];
+    return [p,t];
+  }),
 ];
 
 /* Estructura de la tienda: secciones → partes (cada parte = una colección con su propio tema) */

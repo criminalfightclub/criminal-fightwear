@@ -181,10 +181,13 @@ ul,ol{list-style:none}
 .cf--tee .cf__i img{filter:none;-webkit-mask-image:radial-gradient(ellipse 54% 58% at 50% 50%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 54% 58% at 50% 50%,#000 56%,transparent 100%)}
 .cf__i{transition:filter .7s ease;position:absolute;left:50%;top:50%;width:min(var(--w),calc((100svh - 332px)*var(--ar)));aspect-ratio:var(--ar);cursor:pointer;will-change:transform,opacity,filter}
 .cf__i img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.cf__i .cf__alt{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.cf__i .cf__alt.on{opacity:1}
 .cfa{position:absolute;top:calc(196px + (100% - 196px - 132px)/2);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--soft);transform:translateY(-50%);transition:all .25s;background:rgba(0,0,0,.4)}
 .cfa:hover{background:var(--hover);color:#fff;border-color:#4a4a50}
 .cfa--p{left:var(--g)}.cfa--n{right:var(--g)}
 .tinfo{--tbo:68px;position:absolute;left:var(--g);right:var(--g);bottom:var(--tbo);z-index:5}
+.tinfo.open{z-index:30}    /* abierto, el panel va encima de las fotos del carrusel (llegan a z 20) */
 .ti__bar{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:16px 0 0;border-top:1px solid #1d1d21;text-align:left;transition:opacity .3s}
 .ti__bn{display:flex;align-items:baseline;gap:14px;min-width:0}
 .ti__bn b{font:800 13px/1 var(--f-sans);letter-spacing:-.01em;text-transform:uppercase;color:#fff;white-space:nowrap}
@@ -214,6 +217,22 @@ ul,ol{list-style:none}
 .ti__add:hover{color:#fff}
 .ti__add:hover::before{transform:scaleX(1)}
 .ti__add:hover i{transform:translateX(6px)}
+/* opción de una pieza (Reverse: logo de color o tonal); solo aparece en las piezas que la tienen */
+.ti__ol,.ti__op{display:none}
+.has-op .ti__ol{display:block;align-self:center;font:600 9px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:#6d6d73}
+.has-op .ti__op{display:flex;border:1px solid var(--line2)}
+.ti__op button{flex:1;height:38px;padding:0 14px;border-left:1px solid var(--line2);font:600 10px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:color .3s,background .3s}
+.ti__op button:first-child{border-left:0}
+.ti__op button:hover{color:#fff}
+.ti__op button[aria-checked=true]{background:var(--text);color:#000}
+@media (min-width:901px){
+  .has-op .ti__b{display:grid;grid-template-columns:repeat(3,auto);align-items:center;row-gap:12px}
+  .has-op .ti__ol{grid-area:1/1}
+  .has-op .ti__op{grid-area:1/2}
+  .has-op .ti__b .price{grid-area:2/1}
+  .has-op .ti__sz{grid-area:2/2}
+  .has-op .ti__add{grid-area:2/3}
+}
 
 /* ---------- 02 nueva sangre: usa el mismo carrusel que Tactical ---------- */
 .s-nsb .vlab{z-index:4}
@@ -541,6 +560,8 @@ html.land .rot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction
   .ti__bn i{font-size:11px}
   .ti__go{font-size:12px}
   .ti__add{font-size:12px}
+  .ti__op button{height:42px;font-size:11px}
+  .has-op .ti__ol{font-size:10px}
   .btn{font-size:12px}
   .cat__k{font-size:11.5px}
   .cat__btn{font-size:12px}
@@ -680,6 +701,7 @@ html.land .rot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction
   .tb__home:hover img{transform:none}
   .menu-btn:hover i:nth-child(2){width:18px}
   .szs button:not([aria-checked=true]):hover{color:var(--dim)}
+  .ti__op button:not([aria-checked=true]):hover{color:var(--dim)}
   .szs button:not([aria-checked=true]):hover::after{left:50%;right:50%}
   .x:hover{color:var(--dim);background:transparent}
   .link:hover{color:var(--dim)}

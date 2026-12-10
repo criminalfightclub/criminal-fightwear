@@ -7,7 +7,12 @@ const pad=n=>String(n).padStart(2,'0');
 const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:SHOP.currency,maximumFractionDigits:0}).format(n).replace(/\s?MXN/,'');
 const byId=id=>PRODUCTS.find(p=>p.id===id);
 const viewStyle=p=>`--f:${p.view.f};--b:${p.view.b};--s:${p.view.s}`;
-const TAC=PRODUCTS.filter(p=>p.col==='tactical'), NS=PRODUCTS.filter(p=>p.col==='nsb'), AF=PRODUCTS.filter(p=>p.col==='after');
+/* VIS = las piezas que se ven; la opción de otra pieza (p.of: Reverse con logo tonal) solo existe para el carrito */
+const VIS=PRODUCTS.filter(p=>!p.of);
+const TAC=VIS.filter(p=>p.col==='tactical'), NS=VIS.filter(p=>p.col==='nsb'), AF=VIS.filter(p=>p.col==='after');
+/* cómo se nombra una pieza en el carrito y en el pedido; la que tiene opciones, con su color y si es tonal */
+const kind=p=>p.alt||p.of?p.sub:p.sub.split('·')[0].trim();
+const nameOf=p=>p.alt?p.name+' '+p.sub.split('·').pop().trim().toLowerCase():p.name;
 
 /* ============ toast ============ */
 let toastT; const toastEl=$('#toast');
@@ -40,7 +45,7 @@ function renderCart(){
   if(!n){list.innerHTML=`<div class="cart__empty"><img src="assets/logo/claws.png" alt=""><p>Tu carrito está vacío.</p><button class="btn btn--ghost" data-close>Seguir viendo</button></div>`;ft.hidden=true;return}
   list.innerHTML=cart.map((it,i)=>{const p=byId(it.id);return `
     <div class="it"><span class="pimg" style="${viewStyle(p)}"><img src="${p.img}" alt=""></span>
-      <div><h4>${p.name}</h4><p>${p.sub.split('·')[0].trim()} · Talla ${it.size}</p>
+      <div><h4>${p.name}</h4><p>${kind(p)} · Talla ${it.size}</p>
         <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Más">+</button></div></div>
       <div class="it__r"><span class="price">${money(p.price*it.qty)}</span><button class="rm" data-rm="${i}">Quitar</button></div></div>`}).join('');
   ft.hidden=false;
@@ -163,23 +168,34 @@ const cfFrames=[];
 function coverflow(o){
   const {cf,bg,info,numEl,list,prev,next,spread,label}=o;
   let idx=0,pos=0,done=false,drag=false,dx0=0,down=false,row=null;
-  const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${p.name}" ${i>1?'loading="lazy"':''}>`;d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
-  info.innerHTML=`<button class="ti__bar" type="button" aria-expanded="false"><span class="ti__bn"><b class="ti__bt"></b><i class="ti__bc"></i></span><span class="ti__go">Comprar <em aria-hidden="true">↑</em></span></button><div class="ti__sheet"><button class="ti__x" type="button" aria-label="Cerrar">×</button><div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div></div>`;
+  const pick={}, cur=()=>byId(pick[list[idx].id])||list[idx];   // opción elegida en cada pieza (Reverse: logo de color o tonal)
+  const tot=numEl.nextSibling; if(tot&&tot.nodeType===3)tot.textContent=' / '+pad(list.length);
+  const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${nameOf(p)}" ${i>1?'loading="lazy"':''}>`+(p.alt||[]).map(id=>`<img class="cf__alt" data-v="${id}" data-src="${byId(id).img}" alt="">`).join('');d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
+  info.innerHTML=`<button class="ti__bar" type="button" aria-expanded="false"><span class="ti__bn"><b class="ti__bt"></b><i class="ti__bc"></i></span><span class="ti__go">Comprar <em aria-hidden="true">↑</em></span></button><div class="ti__sheet"><button class="ti__x" type="button" aria-label="Cerrar">×</button><div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="ti__ol" aria-hidden="true">Logo</span><span class="ti__op" role="radiogroup" aria-label="Logo"></span><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div></div>`;
   const tOpen=v=>{info.classList.toggle('open',v);$('.ti__bar',info).setAttribute('aria-expanded',v)};
   $('.ti__bar',info).onclick=e=>{e.stopPropagation();tOpen(!info.classList.contains('open'))}; $('.ti__x',info).onclick=()=>tOpen(false);
   document.addEventListener('click',e=>{if(info.classList.contains('open')&&!info.contains(e.target))tOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&info.classList.contains('open'))tOpen(false)});
-  const dots=$('.ti__dots',info); list.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.title=p.name;b.setAttribute('aria-label',p.name);b.onclick=()=>set(i);dots.appendChild(b)});
+  const dots=$('.ti__dots',info); list.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.title=nameOf(p);b.setAttribute('aria-label',nameOf(p));b.onclick=()=>set(i);dots.appendChild(b)});
+  const op=$('.ti__op',info);
+  op.addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b)return;
+    pick[list[idx].id]=b.dataset.v; const c=cur();
+    $$('button',op).forEach(x=>x.setAttribute('aria-checked',x===b));
+    $$('.cf__alt',items[idx]).forEach(im=>im.classList.toggle('on',im.dataset.v===c.id));
+    $('.ti__bc',info).textContent=c.tag; $('.ti__code',info).textContent=c.tag });
   function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
   function set(i){
-    idx=clamp(i,0,list.length-1); const p=list[idx];
-    $('.ti__bt',info).textContent=p.name; $('.ti__bc',info).textContent=p.tag; $('.ti__code',info).textContent=p.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
+    idx=clamp(i,0,list.length-1); const p=list[idx], c=cur();
+    $('.ti__bt',info).textContent=p.name; $('.ti__bc',info).textContent=c.tag; $('.ti__code',info).textContent=c.tag; $('.ti__title',info).textContent=p.name; $('.ti__price',info).textContent=money(p.price); numEl.textContent=pad(idx+1);
     bg.textContent=p.name; bg.style.setProperty('--c',p.color); info.style.setProperty('--c',p.color);
     $$('button',dots).forEach((b,k)=>b.classList.toggle('on',k===idx));
+    info.classList.toggle('has-op',!!p.alt);
+    if(p.alt)op.innerHTML=[p,...p.alt.map(byId)].map(v=>`<button type="button" role="radio" aria-checked="${v===c}" data-v="${v.id}">${v.opt}</button>`).join('');
+    [idx-1,idx,idx+1].forEach(k=>items[k]&&$$('img[data-src]',items[k]).forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')}));  // la foto de la opción, lista antes de elegirla
     row=sizeRow(p); $('.ti__sz',info).replaceChildren(row); done=false; style();
     if(o.onSet)o.onSet(p,idx);
   }
-  $('.ti__add',info).onclick=()=>buyHandler(list[idx],()=>row)();
+  $('.ti__add',info).onclick=()=>buyHandler(cur(),()=>row)();
   prev.onclick=()=>set(idx-1); next.onclick=()=>set(idx+1);
   cf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dx0=e.clientX;drag=false;down=true}});
   addEventListener('pointermove',e=>{if(down&&Math.abs(e.clientX-dx0)>70){drag=true;down=false;set(idx+(e.clientX<dx0?1:-1));setTimeout(()=>drag=false,250)}});
@@ -223,7 +239,7 @@ const CATS=[['Tactical Series','s-tac',tac,TAC],['Criminal × Nueva Sangre','s-n
 const catList=$('#catList');
 catList.innerHTML=`<div class="co-bar" id="coBar">
     <div class="co-f" role="group" aria-label="Filtrar por colección">
-      <button type="button" class="on" data-f="all" aria-pressed="true">Todo<sup>${PRODUCTS.length}</sup></button>${CATS.map(([t,,,L],g)=>`<button type="button" data-f="${g}" aria-pressed="false">${t.replace('Criminal × ','').replace(' Series','<span class="co-lx"> Series</span>')}<sup>${L.length}</sup></button>`).join('')}
+      <button type="button" class="on" data-f="all" aria-pressed="true">Todo<sup>${VIS.length}</sup></button>${CATS.map(([t,,,L],g)=>`<button type="button" data-f="${g}" aria-pressed="false">${t.replace('Criminal × ','').replace(' Series','<span class="co-lx"> Series</span>')}<sup>${L.length}</sup></button>`).join('')}
       <i class="co-f__ln" aria-hidden="true"></i>
     </div>
     <div class="co-r">
@@ -238,7 +254,7 @@ catList.innerHTML=`<div class="co-bar" id="coBar">
       <button type="button" class="cat-ov__plus" aria-label="Elegir talla de ${p.name}" aria-expanded="false">+</button>
     </div>
     <b>${p.name}</b><i>${p.tag}</i><em>${money(p.price)}</em></article>`).join('')}</div></section>`).join('');
-$('#catN').textContent=PRODUCTS.length;
+$('#catN').textContent=VIS.length;
 const coBar=$('#coBar'), coLn=$('.co-f__ln',coBar), coN=$('#coN');
 const coCount=bump=>{const n=count(); coN.textContent=n?`(${n})`:''; if(bump){coN.classList.remove('bump'); void coN.offsetWidth; coN.classList.add('bump')}};
 function coLine(){ const b=$('.co-f .on',coBar); if(b)coLn.style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})` }
@@ -319,7 +335,7 @@ function openCo(){co.hidden=false;requestAnimationFrame(()=>co.classList.add('on
 function closeCo(){co.classList.remove('on');setTimeout(()=>{co.hidden=true},250)}
 $('#coClose').onclick=closeCo; co.addEventListener('click',e=>{if(e.target===co)closeCo()});
 function orderText(name){
-  const lines=cart.map(it=>{const p=byId(it.id);return `• ${p.name} (${p.sub.split('·')[0].trim()}) · Talla ${it.size} · x${it.qty} — ${money(p.price*it.qty)}`});
+  const lines=cart.map(it=>{const p=byId(it.id);return `• ${p.name} (${kind(p)}) · Talla ${it.size} · x${it.qty} — ${money(p.price*it.qty)}`});
   return `Hola, quiero hacer un pedido en CRIMINAL:\n${lines.join('\n')}\nTotal: ${money(subtotal())} ${SHOP.currency}${name?`\nNombre: ${name}`:''}`;
 }
 function sendFlow(btnLabelWa,btnLabelCopy,msgFn,doneCopy){
@@ -476,7 +492,7 @@ if(window.clHold){
   const hold=window.clHold, img=src=>new Promise(r=>{const im=new Image(); im.onload=im.onerror=r; im.src=src});
   if(document.fonts&&document.fonts.load)['800 40px Archivo','800 40px Inter','600 12px Inter','500 14px Inter'].forEach(f=>hold(document.fonts.load(f)));
   hold(new Promise(r=>{ if(document.readyState==='complete')r(); else addEventListener('load',r,{once:true}) }));
-  [...new Set(PRODUCTS.map(p=>p.img))].forEach(s=>hold(img(s)));          // fotos de todas las prendas
+  [...new Set(VIS.map(p=>p.img))].forEach(s=>hold(img(s)));               // fotos de todas las prendas (las opciones bajan al llegar a su pieza)
   vidCtl.forEach(v=>{ if(v.first)hold(img(v.first)) });                     // primer cuadro de cada fondo
   const home=vidCtl.find(v=>v.slide===slides[0]);                           // la toma del inicio lista para verse
   if(home&&vidOk)hold(new Promise(r=>{ const t=performance.now(); (function chk(){ const dt=performance.now()-t;
