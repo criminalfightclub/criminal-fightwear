@@ -22,66 +22,39 @@
 <link rel="preload" as="image" href="assets/logo/claws.png" fetchpriority="high">
 <style>
   html{background:#000}
-  #cl{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#000;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;--lw:40px;--d:calc(var(--lw)*.81)}
-  @media (min-width:901px){#cl{--lw:48px}}
-  #cl.out{background:transparent;pointer-events:none}
-  #cl i{position:absolute;display:block;pointer-events:none}
-  /* el velo: cuatro franjas que se separan siguiendo las garras del logo */
-  #cl .cl__p{top:-25%;bottom:-25%;background:linear-gradient(180deg,rgba(0,0,0,0),#000 15%,#000 85%,rgba(0,0,0,0))}
-  #cl .cl__p1{left:0;right:calc(50% + var(--d) - 1px)}
-  #cl .cl__p2{left:calc(50% - var(--d) - 1px);right:calc(50% - 1px)}
-  #cl .cl__p3{left:calc(50% - 1px);right:calc(50% - var(--d) - 1px)}
-  #cl .cl__p4{left:calc(50% + var(--d) - 1px);right:0}
-  /* zarpazos de luz */
-  #cl .cl__s{top:-25%;bottom:-25%;width:16px;margin-left:-8px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.4) 30%,rgba(255,255,255,0));opacity:0;transform:scaleY(0)}
-  #cl .cl__s1{left:calc(50% - var(--d))}#cl .cl__s2{left:50%}#cl .cl__s3{left:calc(50% + var(--d))}
-  /* sombra en las orillas que se va al final */
-  #cl .cl__v{inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 34%,rgba(0,0,0,.88) 100%)}
-  #cl img{position:absolute;left:50%;display:block;height:auto;opacity:0;pointer-events:none}
-  #cl .cl__logo{top:50%;width:var(--lw);margin:calc(var(--lw)*-.835) 0 0 calc(var(--lw)/-2)}
-  #cl .cl__word{top:calc(50% + var(--lw)*.835 + 26px);width:calc(var(--lw)*3.6);margin-left:calc(var(--lw)*-1.8)}
-  #cl .cl__q{top:auto;bottom:calc(max(9vh,60px) + env(safe-area-inset-bottom,0px));width:min(210px,52vw);transform:translateX(-50%)}
-  #cl .cl__bar{top:calc(50% + var(--lw)*1.775 + 50px);left:50%;width:120px;height:1px;margin-left:-60px;overflow:hidden;background:rgba(255,255,255,.13);opacity:0;animation:clF .6s ease .5s forwards}
-  #cl .cl__bar b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
-  #cl .cl__tap{position:absolute;left:0;right:0;top:calc(50% + var(--lw)*1.775 + 42px);margin:0;text-align:center;font:600 10px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#d6d6db;opacity:0}
-  #cl .cl__logo.ok{animation:clIn 1s cubic-bezier(.2,.8,.2,1) both}
-  #cl .cl__word.ok{animation:clUp .9s cubic-bezier(.2,.8,.2,1) .18s both}
-  #cl .cl__q.ok{animation:clQ 1.2s ease .5s forwards}
-  @keyframes clIn{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:none}}
-  @keyframes clUp{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
-  @keyframes clQ{to{opacity:.4}}
-  @keyframes clF{to{opacity:1}}
-  /* mientras termina de bajar todo, el logo respira */
-  #cl.wait .cl__logo.ok{animation:clBr 1.8s ease-in-out infinite}
-  @keyframes clBr{0%,100%{opacity:1}50%{opacity:.45}}
+  /* solo el isologo, chico; se llena de abajo hacia arriba conforme baja lo importante */
+  #cl{position:fixed;inset:0;z-index:100000;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;--w:28px}
+  @media (min-width:901px){#cl{--w:32px}}
+  #cl.out{pointer-events:none}
+  /* el velo negro: al salir sube con la orilla de abajo difuminada */
+  #cl .cl__veil{position:absolute;left:0;right:0;top:0;height:calc(100% + 36vh);background:linear-gradient(#000 calc(100% - 36vh),rgba(0,0,0,.78) calc(100% - 27vh),rgba(0,0,0,.44) calc(100% - 18vh),rgba(0,0,0,.16) calc(100% - 9vh),rgba(0,0,0,0))}
+  #cl .cl__mark{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w) * 1.67);margin:calc(var(--w) * -.835) 0 0 calc(var(--w) / -2);opacity:0;transition:opacity 1s ease}
+  #cl .cl__mark.ok{opacity:1}
+  #cl .cl__mark::before{content:"";position:absolute;left:-150%;right:-150%;top:-60%;bottom:-60%;background:radial-gradient(closest-side,rgba(255,255,255,.1),rgba(255,255,255,0));opacity:0;transition:opacity .9s ease}
+  #cl .cl__mark img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;pointer-events:none}
+  #cl .cl__dim{opacity:.17}
+  #cl .cl__fill{position:absolute;left:0;right:0;top:-20%;height:120%;overflow:hidden;-webkit-mask-image:linear-gradient(rgba(0,0,0,0),#000 16%);mask-image:linear-gradient(rgba(0,0,0,0),#000 16%);transform:translateY(100%);transition:transform .75s cubic-bezier(.65,0,.35,1)}
+  #cl .cl__fill img{top:16.667%;height:83.333%;transform:translateY(-120%);transition:transform .75s cubic-bezier(.65,0,.35,1)}
+  /* si algo tarda, la silueta apagada respira; al completarse, un halo muy leve */
+  #cl.wait .cl__dim{animation:clDim 2.4s ease-in-out infinite}
+  @keyframes clDim{0%,100%{opacity:.17}50%{opacity:.34}}
+  #cl.full .cl__mark::before{opacity:1}
+  #cl .cl__tap{position:absolute;left:0;right:0;top:calc(50% + var(--w) * .835 + 36px);margin:0;padding-left:.34em;text-align:center;font:600 9px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#a4a4aa;opacity:0;transition:opacity .7s ease}
   #cl.tap{cursor:pointer}
-  #cl.tap .cl__bar{animation:none;opacity:0}
-  #cl.tap .cl__tap{animation:clBr 1.8s ease-in-out infinite}
-  /* salida: el logo parpadea y se lanza, las garras rasgan la pantalla y el negro se disuelve */
-  #cl.out .cl__logo.ok{animation:clFk .62s cubic-bezier(.5,0,.75,0) forwards}
-  @keyframes clFk{0%{opacity:1;transform:none}10%{opacity:.22}20%{opacity:1}32%{opacity:.4}42%{opacity:1;transform:none}78%{opacity:.9;transform:scale(2.2)}100%{opacity:0;transform:scale(2.6)}}
-  #cl.out .cl__word.ok{animation:clOw .24s ease forwards}
-  #cl.out .cl__q.ok{animation:clOq .24s ease forwards}
-  #cl.out .cl__bar,#cl.out .cl__tap{animation:clO .2s ease forwards}
-  @keyframes clOw{from{opacity:.92}to{opacity:0}}
-  @keyframes clOq{from{opacity:.4}to{opacity:0}}
-  @keyframes clO{from{opacity:1}to{opacity:0}}
-  #cl.out .cl__s{animation:clS .62s cubic-bezier(.2,.8,.2,1) .34s both}
-  #cl.out .cl__s1{animation-delay:.38s}#cl.out .cl__s3{animation-delay:.42s}
-  @keyframes clS{0%{opacity:0;transform:scaleY(0)}18%{opacity:1}45%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1.04)}}
-  #cl.out .cl__p{animation:.9s cubic-bezier(.76,0,.24,1) .5s both}
-  #cl.out .cl__p1{animation-name:clT1}#cl.out .cl__p2{animation-name:clT2}#cl.out .cl__p3{animation-name:clT3}#cl.out .cl__p4{animation-name:clT4}
-  @keyframes clT1{55%{opacity:1}100%{opacity:0;transform:translateY(-52%)}}
-  @keyframes clT2{45%{opacity:1}100%{opacity:0;transform:translateY(74%)}}
-  @keyframes clT3{45%{opacity:1}100%{opacity:0;transform:translateY(-74%)}}
-  @keyframes clT4{55%{opacity:1}100%{opacity:0;transform:translateY(52%)}}
-  #cl.out .cl__v{animation:clOv .8s ease 1s both}
-  @keyframes clOv{from{opacity:1}to{opacity:0}}
-  /* con "reducir movimiento": solo un fundido suave */
+  #cl.tap .cl__tap{opacity:1;animation:clBr 2.6s ease-in-out 1s infinite}
+  @keyframes clBr{0%,100%{opacity:1}50%{opacity:.35}}
+  /* salida: el isologo se desvanece subiendo apenas y el velo se levanta */
+  #cl.out .cl__mark{opacity:0;transform:translateY(-12px);transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+  #cl.out .cl__mark::before{opacity:0;transition-duration:.4s}
+  #cl.out .cl__tap{opacity:0;animation:none;transition-duration:.3s}
+  #cl.out .cl__veil{transform:translateY(-100%);transition:transform 1.1s cubic-bezier(.76,0,.24,1) .05s}
+  /* con "reducir movimiento": solo un fundido */
   @media (prefers-reduced-motion:reduce){
-    #cl.out *{animation:none!important}
-    #cl.out .cl__s{opacity:0}
-    #cl.out{opacity:0;transition:opacity .6s ease!important}
+    #cl .cl__fill,#cl .cl__fill img{transition:none}
+    #cl.wait .cl__dim{animation:none}
+    #cl.out .cl__mark{transform:none}
+    #cl.out .cl__veil{transform:none;transition:none}
+    #cl.out{opacity:0;transition:opacity .6s ease}
   }
 </style>
 <noscript><style>#cl{display:none}</style></noscript>
@@ -92,48 +65,52 @@
 if(/[?&]diag(=|&|$)/.test(location.search)){window.__errs=[];var __pe=function(m){window.__errs.push(String(m).slice(0,240))};
 addEventListener('error',function(e){__pe((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?'))},true);
 addEventListener('unhandledrejection',function(e){__pe('promesa: '+(e.reason&&(e.reason.message||e.reason)))});
-document.write('<script src="js/diag.js?v=305"><\/script>')}</script>
-<link rel="stylesheet" href="css/style.css?v=305">
+document.write('<script src="js/diag.js?v=306"><\/script>')}</script>
+<link rel="stylesheet" href="css/style.css?v=306">
 </head>
 <body data-s="0">
 
 <!-- pantalla de carga: se queda hasta que baja lo importante (tipografías, logos, fotos de las prendas y la primera toma) -->
 <div id="cl" aria-hidden="true">
-  <i class="cl__v"></i>
-  <i class="cl__p cl__p1"></i><i class="cl__p cl__p2"></i><i class="cl__p cl__p3"></i><i class="cl__p cl__p4"></i>
-  <i class="cl__s cl__s1"></i><i class="cl__s cl__s2"></i><i class="cl__s cl__s3"></i>
-  <img class="cl__logo" src="assets/logo/claws.png" alt="" onload="this.classList.add('ok')">
-  <img class="cl__word" src="assets/logo/wordmark.png" alt="" onload="this.classList.add('ok')">
-  <i class="cl__bar"><b></b></i>
+  <i class="cl__veil"></i>
+  <div class="cl__mark">
+    <img class="cl__dim" src="assets/logo/claws.png" alt="" onload="this.parentNode.classList.add('ok')">
+    <span class="cl__fill"><img src="assets/logo/claws.png" alt=""></span>
+  </div>
   <p class="cl__tap"></p>
-  <img class="cl__q" src="assets/logo/slogan.png" alt="" onload="this.classList.add('ok')">
 </div>
 <script>
 (function(){
   var cl=document.getElementById('cl'); if(!cl)return;
-  var de=document.documentElement, bar=cl.querySelector('.cl__bar b'), t0=Date.now(), done=false, holds=[], n=0, k=0;
+  var de=document.documentElement, fb=cl.querySelector('.cl__fill'), fi=fb&&fb.firstElementChild, t0=Date.now(), done=false, holds=[], n=0, k=0;
   var calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   var again=false; try{again=sessionStorage.getItem('crimLd')==='1';sessionStorage.setItem('crimLd','1')}catch(e){}
   var MIN=again?500:1200, MAX=8000;            /* tiempo mínimo en pantalla y tope de espera */
   de.classList.add('is-loading');
-  function prog(){ if(bar)bar.style.transform='scaleX('+(n?k/n:0).toFixed(3)+')' }
+  /* el isologo se llena de abajo hacia arriba según lo que ya bajó */
+  function fill(p){ if(!fb)return; var r=((1-p)*100).toFixed(2); fb.style.transform='translateY('+r+'%)'; fi.style.transform='translateY(-'+(r*1.2).toFixed(2)+'%)' }   /* la ventana mide 120%: la orilla suave queda arriba del logo al completarse */
+  function prog(){ fill(n?k/n:0) }
   /* main.js registra aquí lo que hay que esperar (promesas) */
   window.clHold=function(p){ n++; prog(); holds.push(Promise.resolve(p).then(function(){},function(){}).then(function(){k++;prog()})) };
   function reveal(){ de.classList.remove('is-loading'); try{dispatchEvent(new Event('cl:out'))}catch(e){} }
   function exit(){
     if(done)return; done=true;
     cl.classList.remove('wait','tap'); cl.classList.add('out');
-    setTimeout(reveal,calm?0:640);
-    setTimeout(function(){ if(cl.parentNode)cl.parentNode.removeChild(cl) },calm?700:1900);
+    setTimeout(reveal,calm?0:360);
+    setTimeout(function(){ if(cl.parentNode)cl.parentNode.removeChild(cl) },calm?700:1400);
   }
-  /* si el sistema no deja que el video arranque solo (iPhone en bajo consumo), un toque abre la página y lo activa */
+  /* se completa el isologo; si el sistema no deja que el video arranque solo (iPhone en bajo consumo), un toque abre la página y lo activa */
   function gate(){
-    if(window.__vneedTap&&window.__vneedTap()){
-      cl.classList.remove('wait'); cl.classList.add('tap'); if(bar)bar.parentNode.style.display='none';
-      cl.querySelector('.cl__tap').textContent=window.matchMedia&&matchMedia('(hover: none)').matches?'Toca para entrar':'Haz clic para entrar';
-      cl.addEventListener('click',exit);
-      addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' ')exit() });
-    } else exit();
+    fill(1); cl.classList.remove('wait'); cl.classList.add('full');
+    setTimeout(function(){
+      if(done)return;
+      if(window.__vneedTap&&window.__vneedTap()){
+        cl.classList.add('tap');
+        cl.querySelector('.cl__tap').textContent=window.matchMedia&&matchMedia('(hover: none)').matches?'Toca para entrar':'Haz clic para entrar';
+        cl.addEventListener('click',exit);
+        addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' ')exit() });
+      } else exit();
+    },calm?150:700);
   }
   function ready(){
     setTimeout(function(){
@@ -141,7 +118,7 @@ document.write('<script src="js/diag.js?v=305"><\/script>')}</script>
       var all=Promise.all(holds.slice()), pending=true;
       all.then(function(){pending=false});
       setTimeout(function(){ if(pending&&!done)cl.classList.add('wait') },120);
-      Promise.race([all,new Promise(function(r){setTimeout(r,Math.max(0,MAX-(Date.now()-t0)))})]).then(function(){ setTimeout(gate,180) });
+      Promise.race([all,new Promise(function(r){setTimeout(r,Math.max(0,MAX-(Date.now()-t0)))})]).then(gate);
     },Math.max(0,MIN-(Date.now()-t0)));
   }
   if(document.readyState!=='loading')ready(); else document.addEventListener('DOMContentLoaded',ready);
@@ -175,9 +152,8 @@ document.write('<script src="js/diag.js?v=305"><\/script>')}</script>
   </div>
 </div>
 <div class="cat-ov" id="catOv" hidden>
-  <button class="menu-ov__x" id="catX" type="button" aria-label="Cerrar archivos">×</button>
+  <button class="menu-ov__x" id="catX" type="button" aria-label="Cerrar catálogo">×</button>
   <div class="cat-ov__in" id="catList"></div>
-  <div class="fic" id="fic" hidden></div>
 </div>
 
 
@@ -331,9 +307,9 @@ document.write('<script src="js/diag.js?v=305"><\/script>')}</script>
   <small>Criminal se vive en vertical</small>
 </div>
 
-<script src="js/products.js?v=305"></script>
-<script src="js/videos.js?v=305"></script>
-<script src="js/main.js?v=305"></script>
-<script src="js/bucal.js?v=305"></script>
+<script src="js/products.js?v=306"></script>
+<script src="js/videos.js?v=306"></script>
+<script src="js/main.js?v=306"></script>
+<script src="js/bucal.js?v=306"></script>
 </body>
 </html>

@@ -2,3 +2,4 @@ Clips de fondo (inicio, catalogo, Born to fight y El club). Todos de uso comerci
 - Mixkit (mixkit.co), Mixkit Free Video License. IDs: 23193 45874 23929 46343 40256 40961 23263 40982
 - Pexels (pexels.com), Pexels License. IDs (archivos cpxID.mp4): 4438072 5752382
 No se usan clips con marca de agua ni de pago.
+- cpx4438072: se retiraron digitalmente los logotipos de marca de la ropa y del fondo (10 dic 2026); la Pexels License permite modificar.
