@@ -237,16 +237,15 @@ $$('.soon__feat li').forEach(li=>{
   for(let k=0;k<10;k++){const i=document.createElement('i'); i.style.setProperty('--k',k); if(k<lv)i.className='f'+(k===lv-1?' top':''); bar.appendChild(i)}
 });
 
-/* ============ CATÁLOGO · todas las piezas: filtros, vista frente/espalda, luz al pasar y agregar rápido ============ */
+/* ============ CATÁLOGO · todas las piezas: filtros, voltear al pasar o deslizar, luz al pasar y agregar rápido ============ */
 const CATS=[['Tactical Series','s-tac',tac,TAC],['Criminal × Nueva Sangre','s-nsb',nsb,NS],['Workout','s-aft',wk,AF]];
 const catList=$('#catList');
 catList.innerHTML=`<div class="co-bar" id="coBar">
     <div class="co-f" role="group" aria-label="Filtrar por colección">
-      <button type="button" class="on" data-f="all" aria-pressed="true">Todo<sup>${VIS.length}</sup></button>${CATS.map(([t,,,L],g)=>`<button type="button" data-f="${g}" aria-pressed="false">${t.replace('Criminal × ','').replace(' Series','<span class="co-lx"> Series</span>')}<sup>${L.length}</sup></button>`).join('')}
+      <button type="button" class="on" data-f="all" aria-pressed="true">Todo</button>${CATS.map(([t],g)=>`<button type="button" data-f="${g}" aria-pressed="false">${t.replace('Criminal × ','').replace(' Series','<span class="co-lx"> Series</span>')}</button>`).join('')}
       <i class="co-f__ln" aria-hidden="true"></i>
     </div>
     <div class="co-r">
-      <div class="co-vw" role="group" aria-label="Vista de las piezas"><button type="button" data-v="f" aria-pressed="true">Frente</button><button type="button" data-v="b" aria-pressed="false">Espalda</button></div>
       <button type="button" class="co-cart">Carrito <b id="coN"></b></button>
     </div>
   </div>`+CATS.map(([t,,,L],g)=>`<section data-g="${g}"><h3>${t}<small>${L.length} piezas</small></h3><div class="cat-ov__g">${L.map((p,i)=>`
@@ -271,20 +270,12 @@ function coFilter(f){
   const on=$('.co-f .on',coBar), box=on.parentNode;            // en el celular, que el filtro elegido quede a la vista
   if(box.scrollWidth>box.clientWidth)box.scrollTo({left:Math.max(0,on.offsetLeft-24),behavior:'smooth'});
 }
-let coWave=0;
-function coView(v){
-  $$('.co-vw button',coBar).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
-  $$('.cat-ov__m.flip',catList).forEach(m=>m.classList.remove('flip'));
-  catOv.classList.add('waving'); catOv.classList.toggle('is-back',v==='b');
-  clearTimeout(coWave); coWave=setTimeout(()=>catOv.classList.remove('waving'),1500);
-}
 function openCat(){closeMenu(); catOv.hidden=false; catOv.scrollTop=0; closeQuick(); coCount(); coStagger(); coReplay(); requestAnimationFrame(coLine)}
 function closeCat(){catOv.hidden=true; closeQuick()}
 $('#catOpen').onclick=openCat; $('#catX').onclick=closeCat;
 addEventListener('resize',()=>{ if(!catOv.hidden)coLine() });
 coBar.addEventListener('click',e=>{
   const f=e.target.closest('.co-f [data-f]'); if(f)return coFilter(f.dataset.f);
-  const v=e.target.closest('.co-vw [data-v]'); if(v)return coView(v.dataset.v);
   if(e.target.closest('.co-cart')){ closeCat(); openCart() }
 });
 catList.addEventListener('click',e=>{

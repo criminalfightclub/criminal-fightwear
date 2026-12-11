@@ -426,14 +426,8 @@ body[data-s="0"] .bt__hint{opacity:0!important}
 .co-f button{position:relative;flex:none;margin-right:28px;padding:10px 0;font:800 12px/1 var(--f-sans);letter-spacing:-.005em;text-transform:uppercase;color:#6d6d72;transition:color .3s}
 .co-f button:last-of-type{margin-right:0}
 .co-f button.on{color:#fff}
-.co-f sup{margin-left:5px;font:600 8.5px/1 var(--f-sans);letter-spacing:.06em;color:#55555b;vertical-align:6px;transition:color .3s}
-.co-f button.on sup{color:#9a9aa2}
 .co-f__ln{position:absolute;left:0;bottom:3px;width:100px;height:1px;background:#fff;transform-origin:0 0;transform:scaleX(0);transition:transform .6s var(--ease);pointer-events:none}
 .co-r{display:flex;align-items:center;gap:26px;flex:none}
-.co-vw{display:flex;border:1px solid var(--line2)}
-.co-vw button{padding:9px 14px;font:600 9px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:#8a8a90;transition:color .3s,background .3s}
-.co-vw button+button{border-left:1px solid var(--line2)}
-.co-vw button[aria-pressed=true]{background:var(--text);color:#000}
 .co-cart{padding:10px 0;font:600 9.5px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:#cfcfd4;transition:color .3s}
 .co-cart b{display:inline-block;font-weight:600;color:#fff}
 .co-cart b.bump{animation:coBump .55s var(--ease)}
@@ -449,9 +443,7 @@ body[data-s="0"] .bt__hint{opacity:0!important}
 .cat-ov__c.is-jpg .pimg img{height:120%}
 .cat-ov__c.is-jpg .pimg::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#070707 4%,rgba(7,7,7,0) 13%,rgba(7,7,7,0) 87%,#070707 96%)}
 .cat-ov .pimg img{transition:transform .8s var(--ease)}
-.cat-ov__m.flip .pimg img,.cat-ov.is-back .pimg img{transform:translate(calc(var(--b) * -1%),-50%)}
-.cat-ov.is-back .cat-ov__m.flip .pimg img{transform:translate(calc(var(--f) * -1%),-50%)}
-.cat-ov.waving .pimg img{transition-delay:calc(var(--k,0) * 40ms)}
+.cat-ov__m.flip .pimg img{transform:translate(calc(var(--b) * -1%),-50%)}
 .cat-ov__q{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;height:46px;background:rgba(6,6,7,.92);border-top:1px solid rgba(255,255,255,.09);transform:translateY(101%);transition:transform .5s var(--ease)}
 .cat-ov__q span{flex:1.5;display:flex;align-items:center;padding:0 12px;font-size:8.5px;letter-spacing:.2em;color:#8a8a90;white-space:nowrap;transition:color .3s}
 .cat-ov__q button{flex:1;font:800 14px/1 var(--f-sans);color:#cfcfd4;border-left:1px solid rgba(255,255,255,.09);transition:background .25s,color .25s}
@@ -464,15 +456,13 @@ body[data-s="0"] .bt__hint{opacity:0!important}
 .cat-ov__c em{grid-column:2;grid-row:2;font:600 12px/1.2 var(--f-sans);font-style:normal;margin-top:8px;color:#cfcfd4}
 .cat-ov__c i{grid-column:1/-1;grid-row:3;font:600 9px var(--f-sans);font-style:normal;letter-spacing:.2em;color:#5d5d63;text-transform:uppercase}
 @media (hover:hover){
-  .co-f button:hover,.co-cart:hover,.co-vw button:hover{color:#fff}
-  .co-vw button[aria-pressed=true]:hover{color:#000}
+  .co-f button:hover,.co-cart:hover{color:#fff}
   .cat-ov__c:hover .cat-ov__m{border-color:var(--c,#fff);transform:translateY(-4px)}
   .cat-ov__m:hover .cat-ov__glow{opacity:.5}
   .is-jpg .cat-ov__m:hover .cat-ov__glow{opacity:.3}
   .cat-ov__m:hover .cat-ov__q{transform:none}
   .cat-ov__q button:hover{background:var(--text);color:#000}
   .cat-ov__m:hover .pimg img{transform:translate(calc(var(--b) * -1%),-50%)}
-  .cat-ov.is-back .cat-ov__m:hover .pimg img{transform:translate(calc(var(--f) * -1%),-50%)}
   .cat-ov__c:hover b::after{opacity:1;transform:none}
 }
 /* al abrir o filtrar: la barra baja y las piezas entran en cascada */
@@ -609,14 +599,13 @@ html.land .rot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction
   /* catálogo en 2 columnas (antes caía en una sola, gigante) */
   .cat-ov{padding:0 var(--g) calc(48px + var(--sab))}
   .cat-ov__g{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
-  /* catálogo: filtros que se deslizan de lado; vista y carrito abajo; agregar con el botón + */
+  /* catálogo: filtros que se deslizan de lado; el carrito arriba, junto a la X; agregar con el botón + */
   .co-bar{flex-wrap:wrap;row-gap:10px;margin:0 calc(-1 * var(--g)) 22px;padding:calc(20px + var(--sat)) var(--g) 10px}
-  .co-r{order:-1;flex:1 1 100%;margin-right:54px;justify-content:space-between}
+  .co-r{order:-1;flex:1 1 100%;margin-right:54px;justify-content:flex-end}
   .co-f{flex:1 1 100%;justify-content:space-between;gap:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .co-f::-webkit-scrollbar{display:none}
   .co-f button{margin-right:0;padding:13px 0;font-size:11.5px}
   .co-lx{display:none}
-  .co-vw button{padding:12px 16px;font-size:9.5px}
   .co-cart{padding:13px 0;font-size:10px}
   .cat-ov h3{flex-wrap:wrap;row-gap:8px}
   .cat-ov__q{height:44px}
