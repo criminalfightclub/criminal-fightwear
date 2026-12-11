@@ -8,7 +8,8 @@ const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:SHOP.cur
 /* en pantalla cada precio lleva su moneda al lado, chiquita: en Europa "$" se lee como dólares */
 const moneyH=n=>`${money(n)}\u00a0<small class="cur">${SHOP.currency}</small>`;
 const byId=id=>PRODUCTS.find(p=>p.id===id);
-const viewStyle=p=>`--f:${p.view.f};--b:${p.view.b};--s:${p.view.s}`;
+/* back: la pieza volteada, primero la espalda (el Reverse en el catálogo completo) */
+const viewStyle=(p,back)=>{const v=p.view, f=back?v.b:v.f, b=back?v.f:v.b; return `--f:${f};--b:${b};--s:${v.s}`};
 /* VIS = las piezas que se ven; la opción de otra pieza (p.of: Reverse con logo tonal) solo existe para el carrito */
 const VIS=PRODUCTS.filter(p=>!p.of);
 const TAC=VIS.filter(p=>p.col==='tactical'), NS=VIS.filter(p=>p.col==='nsb'), AF=VIS.filter(p=>p.col==='after');
@@ -251,7 +252,7 @@ catList.innerHTML=`<div class="co-bar" id="coBar">
   </div>`+CATS.map(([t,,,L],g)=>`<section data-g="${g}"><h3>${t}<small>${L.length} piezas</small></h3><div class="cat-ov__g">${L.map((p,i)=>`
   <article class="cat-ov__c${/\.jpe?g$/i.test(p.img)?' is-jpg':''}" data-g="${g}" data-i="${i}" style="--c:${p.color}">
     <div class="cat-ov__m">
-      <button type="button" class="cat-ov__go" aria-label="Ver ${p.name} en su colección"><span class="pimg" style="${viewStyle(p)}"><i class="cat-ov__glow" aria-hidden="true"></i><img src="${p.img}" alt="${p.name}" loading="lazy"></span></button>
+      <button type="button" class="cat-ov__go" aria-label="Ver ${p.name} en su colección"><span class="pimg" style="${viewStyle(p,p.catBack)}"><i class="cat-ov__glow" aria-hidden="true"></i><img src="${p.img}" alt="${p.name}" loading="lazy"></span></button>
       <div class="cat-ov__q" role="group" aria-label="Agregar ${p.name} al carrito"><span class="mono">Agregar talla</span>${p.sizes.map(s=>`<button type="button" data-s="${s}" aria-label="Agregar talla ${s}">${s}</button>`).join('')}</div>
       <button type="button" class="cat-ov__plus" aria-label="Elegir talla de ${p.name}" aria-expanded="false">+</button>
     </div>

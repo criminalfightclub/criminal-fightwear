@@ -57,7 +57,8 @@ window.PRODUCTS = [
       img:`assets/post/${k}.jpg`, view:TV, color:c, sizes:TEE,
       bullets:['Corte oversize','Textura destruida en toda la prenda','Isologo al frente · CRIMINAL en la espalda']};
     if(!logo) return [p];
-    Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:logo,
+    /* catBack: en el catálogo completo se ve primero la espalda (la carta REVERSE); el frente, al pasar o voltear */
+    Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:logo, catBack:true,
       bullets:['Corte oversize · textura destruida','Carta REVERSE en la espalda','Logo '+logo.toLowerCase()+' o tonal']});
     const t={...p, id:p.id+'-tonal', of:p.id, sub:p.sub+' tonal', tag:p.tag+' TONAL', opt:'Tonal', img:`assets/post/${k}-tonal.jpg`};
     p.alt=[t.id];
