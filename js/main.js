@@ -10,7 +10,7 @@ const moneyH=n=>`${money(n)}\u00a0<small class="cur">${SHOP.currency}</small>`;
 const byId=id=>PRODUCTS.find(p=>p.id===id);
 /* back: la pieza volteada, primero la espalda (el Reverse en el catálogo completo) */
 const viewStyle=(p,back)=>{const v=p.view, f=back?v.b:v.f, b=back?v.f:v.b; return `--f:${f};--b:${b};--s:${v.s}`};
-/* VIS = las piezas que se ven; la opción de otra pieza (p.of: Reverse con logo tonal) solo existe para el carrito */
+/* VIS = las piezas que se ven; la opción de otra pieza (p.of: Reverse con logo tonal, Te calmas en el otro color) solo existe para el carrito */
 const VIS=PRODUCTS.filter(p=>!p.of);
 const TAC=VIS.filter(p=>p.col==='tactical'), NS=VIS.filter(p=>p.col==='nsb'), AF=VIS.filter(p=>p.col==='after');
 /* cómo se nombra una pieza en el carrito y en el pedido; la que tiene opciones, con su color y si es tonal */
@@ -171,7 +171,7 @@ const cfFrames=[];
 function coverflow(o){
   const {cf,bg,info,numEl,list,prev,next,spread,label}=o;
   let idx=0,pos=0,done=false,drag=false,dx0=0,down=false,row=null;
-  const pick={}, cur=()=>byId(pick[list[idx].id])||list[idx];   // opción elegida en cada pieza (Reverse: logo de color o tonal)
+  const pick={}, cur=()=>byId(pick[list[idx].id])||list[idx];   // opción elegida en cada pieza (Reverse: logo; Te calmas y Te calmo: color)
   const tot=numEl.nextSibling; if(tot&&tot.nodeType===3)tot.textContent=' / '+pad(list.length);
   const items=list.map((p,i)=>{const d=document.createElement('div');d.className='cf__i';d.innerHTML=`<img src="${p.img}" alt="${label} ${nameOf(p)}" ${i>1?'loading="lazy"':''}>`+(p.alt||[]).map(id=>`<img class="cf__alt" data-v="${id}" data-src="${byId(id).img}" alt="">`).join('');d.onclick=()=>{if(i!==idx&&!drag)set(i)};cf.appendChild(d);return d});
   info.innerHTML=`<button class="ti__bar" type="button" aria-expanded="false"><span class="ti__bn"><b class="ti__bt"></b><i class="ti__bc"></i></span><span class="ti__go">Comprar <em aria-hidden="true">↑</em></span></button><div class="ti__sheet"><button class="ti__x" type="button" aria-label="Cerrar">×</button><div class="ti__a"><p class="mono ti__code"></p><h3 class="ti__title"></h3></div><div class="ti__dots"></div><div class="ti__b"><span class="ti__ol" aria-hidden="true">Logo</span><span class="ti__op" role="radiogroup" aria-label="Logo"></span><span class="price ti__price"></span><span class="ti__sz"></span><button class="ti__add" type="button"><span>Agregar al carrito</span><i aria-hidden="true">→</i></button></div></div>`;
@@ -185,6 +185,7 @@ function coverflow(o){
     pick[list[idx].id]=b.dataset.v; const c=cur();
     $$('button',op).forEach(x=>x.setAttribute('aria-checked',x===b));
     $$('.cf__alt',items[idx]).forEach(im=>im.classList.toggle('on',im.dataset.v===c.id));
+    items[idx].classList.toggle('alt-on',c.id!==list[idx].id);   // con otro color elegido, la portada se retira
     $('.ti__bc',info).textContent=c.tag; $('.ti__code',info).textContent=c.tag });
   function style(){items.forEach((d,i)=>{const a=Math.abs(i-idx),k=Math.min(a,1.7);d.style.filter=a?`blur(${(k*1.7).toFixed(1)}px) brightness(${(1-k*.32).toFixed(2)})`:'none'})}
   function set(i){
@@ -193,7 +194,8 @@ function coverflow(o){
     bg.textContent=p.name; bg.style.setProperty('--c',p.color); info.style.setProperty('--c',p.color);
     $$('button',dots).forEach((b,k)=>b.classList.toggle('on',k===idx));
     info.classList.toggle('has-op',!!p.alt);
-    if(p.alt)op.innerHTML=[p,...p.alt.map(byId)].map(v=>`<button type="button" role="radio" aria-checked="${v===c}" data-v="${v.id}">${v.opt}</button>`).join('');
+    if(p.alt){ const ol=p.optL||'Logo'; $('.ti__ol',info).textContent=ol; op.setAttribute('aria-label',ol);   // la fila dice «Logo» (Reverse) o «Color» (Te calmas y Te calmo)
+      op.innerHTML=[p,...p.alt.map(byId)].map(v=>`<button type="button" role="radio" aria-checked="${v===c}" data-v="${v.id}">${v.opt}</button>`).join('') }
     [idx-1,idx,idx+1].forEach(k=>items[k]&&$$('img[data-src]',items[k]).forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')}));  // la foto de la opción, lista antes de elegirla
     row=sizeRow(p); $('.ti__sz',info).replaceChildren(row); done=false; style();
     if(o.onSet)o.onSet(p,idx);

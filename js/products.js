@@ -46,24 +46,40 @@ window.PRODUCTS = [
     bullets:['Colaboración con Nueva Sangre','Vetas tipo mármol en '+t,'NSB en la manga · NUEVA SANGRE en la espalda'],
   })),
   /* ---- Post-entrenamiento (Workout) ----
-     Reverse (10 dic 2026): en el carrusel solo van la negra y la blanca. Su versión con logo tonal no ocupa
-     lugar propio: se elige en el panel de compra («Logo») y cambia la foto. Esa versión lleva `of` = su pieza. */
-  ...[
-    ['noche','Noche','#9a9aa2','Negra'],['sombra','Sombra','#74747d','Negra tonal'],
-    ['reverse-negra','Reverse','#c41a20','Negra','Blanco'],['reverse-blanca','Reverse','#c41a20','Blanca','Negro'],
-    ['hueso','Hueso','#e8e6e1','Blanca'],['fantasma','Fantasma','#cfcfd3','Blanca tonal'],
-  ].flatMap(([k,n,c,d,logo])=>{
-    const p={id:'pe-'+k, col:'after', name:n, sub:'Oversize · '+d, tag:'OVERSIZE', price:P_TEE,
+     Con opción (Reverse, 10 dic 2026; Te calmas y Te calmo, 11 dic 2026): en el carrusel va una sola versión de cada diseño.
+     La otra no ocupa lugar propio: se elige en el panel de compra (fila «Logo» o «Color») y cambia la foto.
+     Esa versión lleva `of` = su pieza. catBack: en el catálogo completo se ve primero la espalda, donde va el diseño;
+     el frente, al pasar o voltear. */
+  ...(()=>{
+    const tee=(k,n,c,d)=>({id:'pe-'+k, col:'after', name:n, sub:'Oversize · '+d, tag:'OVERSIZE', price:P_TEE,
       img:`assets/post/${k}.jpg`, view:TV, color:c, sizes:TEE,
-      bullets:['Corte oversize','Textura destruida en toda la prenda','Isologo al frente · CRIMINAL en la espalda']};
-    if(!logo) return [p];
-    /* catBack: en el catálogo completo se ve primero la espalda (la carta REVERSE); el frente, al pasar o voltear */
-    Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:logo, catBack:true,
-      bullets:['Corte oversize · textura destruida','Carta REVERSE en la espalda','Logo '+logo.toLowerCase()+' o tonal']});
-    const t={...p, id:p.id+'-tonal', of:p.id, sub:p.sub+' tonal', tag:p.tag+' TONAL', opt:'Tonal', img:`assets/post/${k}-tonal.jpg`};
-    p.alt=[t.id];
-    return [p,t];
-  }),
+      bullets:['Corte oversize','Textura destruida en toda la prenda','Isologo al frente · CRIMINAL en la espalda']});
+    /* Reverse: la otra versión es el mismo color con logo tonal */
+    const reverse=([k,n,c,d,logo])=>{
+      const p=tee(k,n,c,d);
+      Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:logo, catBack:true,
+        bullets:['Corte oversize · textura destruida','Carta REVERSE en la espalda','Logo '+logo.toLowerCase()+' o tonal']});
+      const t={...p, id:p.id+'-tonal', of:p.id, sub:p.sub+' tonal', tag:p.tag+' TONAL', opt:'Tonal', img:`assets/post/${k}-tonal.jpg`};
+      p.alt=[t.id];
+      return [p,t];
+    };
+    /* Te calmas y Te calmo: la otra versión es el mismo diseño en el color opuesto (fila «Color») */
+    const calma=([k,n,c,d,k2,d2,arte])=>{
+      const p=tee(k,n,c,d);
+      Object.assign(p,{tag:'OVERSIZE · '+d.toUpperCase(), opt:d, optL:'Color', catBack:true,
+        bullets:['Corte oversize · textura destruida',arte+' en la espalda','Logo CRIMINAL al frente · isologo atrás']});
+      const t={...p, id:'pe-'+k2, of:p.id, sub:'Oversize · '+d2, tag:'OVERSIZE · '+d2.toUpperCase(), opt:d2, img:`assets/post/${k2}.jpg`};
+      p.alt=[t.id];
+      return [p,t];
+    };
+    return [
+      ...[['noche','Noche','#9a9aa2','Negra'],['sombra','Sombra','#74747d','Negra tonal']].map(a=>tee(...a)),
+      ...[['reverse-negra','Reverse','#c41a20','Negra','Blanco'],['reverse-blanca','Reverse','#c41a20','Blanca','Negro']].flatMap(reverse),
+      ...[['tecalmas-negra','Te calmas','#c4286a','Negra','tecalmas-blanca','Blanca','Luchador realista'],
+          ['tecalmo-blanca','Te calmo','#e23a78','Blanca','tecalmo-negra','Negra','Luchador de caricatura']].flatMap(calma),
+      ...[['hueso','Hueso','#e8e6e1','Blanca'],['fantasma','Fantasma','#cfcfd3','Blanca tonal']].map(a=>tee(...a)),
+    ];
+  })(),
 ];
 
 /* Estructura de la tienda: secciones → partes (cada parte = una colección con su propio tema) */
